@@ -1,0 +1,26 @@
+{
+  "lotName": "Viva Demo Lot (6-Slot Full-Queue Demonstration)",
+  "hashTableBuckets": 7,
+  "billing": {
+    "currency": "INR",
+    "symbol": "₹",
+    "roundingRule": "ceiling_hour_minimum_1",
+    "ratesPerHour": {
+      "CAR": 30,
+      "BIKE": 10,
+      "EV": 40,
+      "ACCESSIBLE_CAR": 30
+    }
+  },
+  "analytics": {
+    "slidingWindowHours": 2
+  },
+  "slots": [
+    { "id": "P01", "category": "STANDARD_CAR", "distance": 4, "zone": "A", "row": 0, "col": 0 },
+    { "id": "P02", "category": "STANDARD_CAR", "distance": 7, "zone": "A", "row": 0, "col": 1 },
+    { "id": "P03", "category": "STANDARD_CAR", "distance": 10, "zone": "A", "row": 0, "col": 2 },
+    { "id": "P04", "category": "STANDARD_CAR", "distance": 13, "zone": "B", "row": 1, "col": 0 },
+    { "id": "P05", "category": "STANDARD_CAR", "distance": 16, "zone": "B", "row": 1, "col": 1 },
+    { "id": "P06", "category": "STANDARD_CAR", "distance": 19, "zone": "B", "row": 1, "col": 2 }
+  ]
+}

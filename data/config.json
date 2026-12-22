@@ -1,0 +1,75 @@
+{
+  "lotName": "Smart Parking Plaza (50-Slot Production Configuration)",
+  "hashTableBuckets": 17,
+  "billing": {
+    "currency": "INR",
+    "symbol": "₹",
+    "roundingRule": "ceiling_hour_minimum_1",
+    "ratesPerHour": {
+      "CAR": 30,
+      "BIKE": 10,
+      "EV": 40,
+      "ACCESSIBLE_CAR": 30
+    }
+  },
+  "analytics": {
+    "slidingWindowHours": 3
+  },
+  "slots": [
+    { "id": "C01", "category": "STANDARD_CAR", "distance": 5, "zone": "A", "row": 0, "col": 0 },
+    { "id": "C02", "category": "STANDARD_CAR", "distance": 7, "zone": "A", "row": 0, "col": 1 },
+    { "id": "C03", "category": "STANDARD_CAR", "distance": 9, "zone": "A", "row": 0, "col": 2 },
+    { "id": "C04", "category": "STANDARD_CAR", "distance": 11, "zone": "A", "row": 0, "col": 3 },
+    { "id": "C05", "category": "STANDARD_CAR", "distance": 13, "zone": "A", "row": 0, "col": 4 },
+    { "id": "C06", "category": "STANDARD_CAR", "distance": 15, "zone": "A", "row": 0, "col": 5 },
+    { "id": "C07", "category": "STANDARD_CAR", "distance": 17, "zone": "A", "row": 0, "col": 6 },
+    { "id": "C08", "category": "STANDARD_CAR", "distance": 19, "zone": "A", "row": 0, "col": 7 },
+    { "id": "C09", "category": "STANDARD_CAR", "distance": 21, "zone": "A", "row": 0, "col": 8 },
+    { "id": "C10", "category": "STANDARD_CAR", "distance": 23, "zone": "A", "row": 0, "col": 9 },
+
+    { "id": "C11", "category": "STANDARD_CAR", "distance": 8, "zone": "B", "row": 1, "col": 0 },
+    { "id": "C12", "category": "STANDARD_CAR", "distance": 10, "zone": "B", "row": 1, "col": 1 },
+    { "id": "C13", "category": "STANDARD_CAR", "distance": 12, "zone": "B", "row": 1, "col": 2 },
+    { "id": "C14", "category": "STANDARD_CAR", "distance": 14, "zone": "B", "row": 1, "col": 3 },
+    { "id": "C15", "category": "STANDARD_CAR", "distance": 16, "zone": "B", "row": 1, "col": 4 },
+    { "id": "C16", "category": "STANDARD_CAR", "distance": 18, "zone": "B", "row": 1, "col": 5 },
+    { "id": "C17", "category": "STANDARD_CAR", "distance": 20, "zone": "B", "row": 1, "col": 6 },
+    { "id": "C18", "category": "STANDARD_CAR", "distance": 22, "zone": "B", "row": 1, "col": 7 },
+    { "id": "C19", "category": "STANDARD_CAR", "distance": 24, "zone": "B", "row": 1, "col": 8 },
+    { "id": "C20", "category": "STANDARD_CAR", "distance": 26, "zone": "B", "row": 1, "col": 9 },
+
+    { "id": "C21", "category": "STANDARD_CAR", "distance": 12, "zone": "C", "row": 2, "col": 0 },
+    { "id": "C22", "category": "STANDARD_CAR", "distance": 14, "zone": "C", "row": 2, "col": 1 },
+    { "id": "C23", "category": "STANDARD_CAR", "distance": 16, "zone": "C", "row": 2, "col": 2 },
+    { "id": "C24", "category": "STANDARD_CAR", "distance": 18, "zone": "C", "row": 2, "col": 3 },
+    { "id": "C25", "category": "STANDARD_CAR", "distance": 20, "zone": "C", "row": 2, "col": 4 },
+    { "id": "C26", "category": "STANDARD_CAR", "distance": 22, "zone": "C", "row": 2, "col": 5 },
+    { "id": "C27", "category": "STANDARD_CAR", "distance": 24, "zone": "C", "row": 2, "col": 6 },
+    { "id": "C28", "category": "STANDARD_CAR", "distance": 26, "zone": "C", "row": 2, "col": 7 },
+    { "id": "C29", "category": "STANDARD_CAR", "distance": 28, "zone": "C", "row": 2, "col": 8 },
+    { "id": "C30", "category": "STANDARD_CAR", "distance": 30, "zone": "C", "row": 2, "col": 9 },
+
+    { "id": "B01", "category": "BIKE", "distance": 4, "zone": "D", "row": 3, "col": 0 },
+    { "id": "B02", "category": "BIKE", "distance": 5, "zone": "D", "row": 3, "col": 1 },
+    { "id": "B03", "category": "BIKE", "distance": 6, "zone": "D", "row": 3, "col": 2 },
+    { "id": "B04", "category": "BIKE", "distance": 7, "zone": "D", "row": 3, "col": 3 },
+    { "id": "B05", "category": "BIKE", "distance": 8, "zone": "D", "row": 3, "col": 4 },
+    { "id": "B06", "category": "BIKE", "distance": 9, "zone": "D", "row": 3, "col": 5 },
+    { "id": "B07", "category": "BIKE", "distance": 10, "zone": "D", "row": 3, "col": 6 },
+    { "id": "B08", "category": "BIKE", "distance": 11, "zone": "D", "row": 3, "col": 7 },
+    { "id": "B09", "category": "BIKE", "distance": 12, "zone": "D", "row": 3, "col": 8 },
+    { "id": "B10", "category": "BIKE", "distance": 13, "zone": "D", "row": 3, "col": 9 },
+
+    { "id": "E01", "category": "EV_CHARGING", "distance": 10, "zone": "E", "row": 4, "col": 0 },
+    { "id": "E02", "category": "EV_CHARGING", "distance": 13, "zone": "E", "row": 4, "col": 1 },
+    { "id": "E03", "category": "EV_CHARGING", "distance": 16, "zone": "E", "row": 4, "col": 2 },
+    { "id": "E04", "category": "EV_CHARGING", "distance": 19, "zone": "E", "row": 4, "col": 3 },
+    { "id": "E05", "category": "EV_CHARGING", "distance": 22, "zone": "E", "row": 4, "col": 4 },
+
+    { "id": "A01", "category": "ACCESSIBLE_CAR", "distance": 3, "zone": "F", "row": 4, "col": 5 },
+    { "id": "A02", "category": "ACCESSIBLE_CAR", "distance": 5, "zone": "F", "row": 4, "col": 6 },
+    { "id": "A03", "category": "ACCESSIBLE_CAR", "distance": 7, "zone": "F", "row": 4, "col": 7 },
+    { "id": "A04", "category": "ACCESSIBLE_CAR", "distance": 9, "zone": "F", "row": 4, "col": 8 },
+    { "id": "A05", "category": "ACCESSIBLE_CAR", "distance": 11, "zone": "F", "row": 4, "col": 9 }
+  ]
+}
