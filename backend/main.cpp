@@ -8,12 +8,17 @@
 #endif
 
 #include <csignal>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 #include "httplib.h"
+#include "managers/AuthManager.h"
 #include "managers/ParkingManager.h"
+#include "managers/PaymentManager.h"
 #include "routes/ApiRoutes.h"
 
 namespace {
@@ -24,6 +29,21 @@ void handleSignal(int) {
         g_server->stop();
     }
 }
+
+void serveHtmlFile(const std::string& path, httplib::Response& res) {
+    std::ifstream ifs(path, std::ios::in | std::ios::binary);
+    if (!ifs.is_open()) {
+        res.status = 404;
+        res.set_content("Page not found", "text/plain");
+        return;
+    }
+    std::ostringstream ss;
+    ss << ifs.rdbuf();
+    res.status = 200;
+    res.set_header("X-Content-Type-Options", "nosniff");
+    res.set_header("X-Frame-Options", "SAMEORIGIN");
+    res.set_content(ss.str(), "text/html; charset=utf-8");
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -31,6 +51,13 @@ int main(int argc, char* argv[]) {
     int port = 8080;
     std::string dataDir = "data";
     std::string frontendDir = "frontend";
+
+    if (const char* envPort = std::getenv("PORT"); envPort && *envPort) {
+        port = std::stoi(envPort);
+    }
+    if (const char* envData = std::getenv("DATA_DIR"); envData && *envData) {
+        dataDir = envData;
+    }
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -54,23 +81,24 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "========================================================\n";
-    std::cout << "  Smart Parking Slot Allocation System (C++17 Backend)  \n";
-    std::cout << "  Custom DS: HashTable | LinkedList | Queue | MinHeap   \n";
+    std::cout << "  Park-Smart 2.0 — Smart Parking Allocation (C++17)     \n";
+    std::cout << "  Auth: Argon2id | Custom DS: Hash, List, Queue, Heap   \n";
     std::cout << "========================================================\n";
     std::cout << "Data directory     : " << std::filesystem::absolute(dataDir).string() << "\n";
     std::cout << "Frontend directory : " << std::filesystem::absolute(frontendDir).string() << "\n";
 
     try {
         sps::ParkingManager manager(dataDir);
+        sps::AuthManager auth(dataDir);
+        sps::PaymentManager payments(dataDir);
 
-        // On very first run (no active vehicles yet), seed realistic demo data
+        // Seed realistic initial state if fresh workspace
         if (manager.activeVehicleCount() == 0 && !std::filesystem::exists(dataDir + "/history.json")) {
             std::cout << "Initializing fresh workspace with sample demonstration data...\n";
             manager.populateDemoScenario();
         } else if (manager.activeVehicleCount() == 0) {
             auto hist = manager.getHistory();
             if (hist.value("totalRecords", 0) == 0) {
-                std::cout << "Populating initial demonstration scenario...\n";
                 manager.populateDemoScenario();
             }
         }
@@ -81,20 +109,47 @@ int main(int argc, char* argv[]) {
         std::signal(SIGINT, handleSignal);
         std::signal(SIGTERM, handleSignal);
 
-        // Serve static frontend files
-        if (!svr.set_mount_point("/", frontendDir)) {
-            std::cerr << "WARNING: Could not mount frontend directory: " << frontendDir << "\n";
-        }
+        // Static assets (CSS, JS, vendor libs) mounted under /assets, /css, /js
+        svr.set_mount_point("/css", frontendDir + "/css");
+        svr.set_mount_point("/js", frontendDir + "/js");
+        svr.set_mount_point("/assets", frontendDir + "/assets");
+
         svr.set_file_extension_and_mimetype_mapping("html", "text/html; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("css", "text/css; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("js", "application/javascript; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("json", "application/json; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("svg", "image/svg+xml");
 
-        sps::registerApiRoutes(svr, manager);
+        // Clean multi-page SPA routing
+        svr.Get("/", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            serveHtmlFile(frontendDir + "/landing.html", res);
+        });
+        svr.Get("/login", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            serveHtmlFile(frontendDir + "/auth.html", res);
+        });
+        svr.Get("/register", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            serveHtmlFile(frontendDir + "/auth.html", res);
+        });
+        svr.Get("/user", [](const httplib::Request&, httplib::Response& res) {
+            res.set_redirect("/user/dashboard", 302);
+        });
+        svr.Get(R"(/user(/.*)?)", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            serveHtmlFile(frontendDir + "/user.html", res);
+        });
+        svr.Get("/admin", [](const httplib::Request&, httplib::Response& res) {
+            res.set_redirect("/admin/dashboard", 302);
+        });
+        svr.Get(R"(/admin(/.*)?)", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            serveHtmlFile(frontendDir + "/admin.html", res);
+        });
+
+        sps::registerApiRoutes(svr, manager, auth, payments);
 
         std::cout << "Server running at  : http://" << host << ":" << port << "\n";
-        std::cout << "Press Ctrl+C to stop.\n";
+        std::cout << "  Landing page     : http://" << host << ":" << port << "/\n";
+        std::cout << "  Login / Register : http://" << host << ":" << port << "/login\n";
+        std::cout << "  User Portal      : http://" << host << ":" << port << "/user/dashboard\n";
+        std::cout << "  Admin Portal     : http://" << host << ":" << port << "/admin/dashboard\n";
         std::cout << "--------------------------------------------------------\n";
         std::cout.flush();
 

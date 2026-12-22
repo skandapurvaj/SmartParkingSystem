@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — Park-Smart 2.0 (ADS C++17)</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+  <script src="/assets/three.min.js"></script>
+  <script src="/assets/OrbitControls.js"></script>
+  <script src="/assets/qrcode.js"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div class="brand-text">
+          <h1>Park-Smart </h1>
+          <span>C++17 Custom DS Engine</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Operations</div>
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="entry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          <span class="nav-label">Vehicle Entry</span>
+        </button>
+        <button class="nav-item" data-page="exit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="nav-label">Vehicle Exit</span>
+        </button>
+        <button class="nav-item" data-page="map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+            <line x1="8" y1="2" x2="8" y2="18" />
+            <line x1="16" y1="6" x2="16" y2="22" />
+          </svg>
+          <span class="nav-label">Parking Map</span>
+        </button>
+
+        <div class="nav-section-title">Queues & Records</div>
+        <button class="nav-item" data-page="queue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <circle cx="4" cy="6" r="1.5" />
+            <circle cx="4" cy="12" r="1.5" />
+            <circle cx="4" cy="18" r="1.5" />
+          </svg>
+          <span class="nav-label">Waiting Queue</span>
+          <span class="nav-badge" id="navWaitingBadge">0</span>
+        </button>
+        <button class="nav-item" data-page="priority">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7z" />
+          </svg>
+          <span class="nav-label">Priority Queue</span>
+          <span class="nav-badge gold" id="navPriorityBadge">0</span>
+        </button>
+        <button class="nav-item" data-page="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span class="nav-label">Vehicle Search</span>
+        </button>
+        <button class="nav-item" data-page="reservations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span class="nav-label">Reservations</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 15" />
+          </svg>
+          <span class="nav-label">Parking History</span>
+        </button>
+
+        <div class="nav-section-title">Intelligence & ADS</div>
+        <button class="nav-item" data-page="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span class="nav-label">Analytics</span>
+        </button>
+        <button class="nav-item" data-page="visualizer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="2.5" />
+            <circle cx="6" cy="18" r="2.5" />
+            <circle cx="18" cy="18" r="2.5" />
+            <line x1="10.5" y1="7" x2="7.2" y2="15.8" />
+            <line x1="13.5" y1="7" x2="16.8" y2="15.8" />
+          </svg>
+          <span class="nav-label">DS Visualizer</span>
+          <span class="nav-badge accent">LIVE</span>
+        </button>
+
+        <div class="nav-section-title">Administration</div>
+        <button class="nav-item" data-ext-page="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">Users &amp; Verify</span>
+        </button>
+        <button class="nav-item" data-ext-page="payments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="nav-label">Payments</span>
+        </button>
+        <button class="nav-item" data-ext-page="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="nav-label">Audit Log</span>
+        </button>
+        <button class="nav-item" id="adminLogoutBtn" style="margin-top:8px;color:#fca5a5;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="nav-label">Logout</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" id="serverStatusDot"></span>
+        <span class="sidebar-footer-text" id="serverStatusText">Connected to C++ API</span>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN ==================== -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="sidebarToggleBtn" title="Toggle Sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="topbar-title">
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="lotSubtitle">Loading parking lot configuration...</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select class="select-pill" id="configSwitchSelect" title="Switch Parking Lot Configuration">
+            <option value="default50">50-Slot Production</option>
+            <option value="demo6">6-Slot Viva Demo</option>
+          </select>
+          <button class="btn btn-outline btn-sm hide-sm" id="populateDemoBtn"
+            title="Fill lot & waiting queues for live demo">⚡ Load Demo</button>
+          <button class="btn btn-outline btn-sm hide-sm" id="resetLotBtn" title="Reset parking lot state">↺
+            Reset</button>
+          <button class="icon-btn" id="refreshBtn" title="Refresh Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- ================= PAGE: DASHBOARD ================= -->
+        <section class="page-view active" id="page-dashboard">
+          <div id="loadWarningBanner" class="result-banner danger mb-16" style="display:none;"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Total Slots</div>
+                <div class="kpi-value" id="kpiTotal">0</div>
+                <div class="kpi-meta" id="kpiTotalMeta">Configured capacity</div>
+              </div>
+              <div class="kpi-icon blue">🅿</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Available Slots</div>
+                <div class="kpi-value" id="kpiAvailable">0</div>
+                <div class="kpi-meta">Ready for allocation</div>
+              </div>
+              <div class="kpi-icon green">✓</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Occupied Slots</div>
+                <div class="kpi-value" id="kpiOccupied">0</div>
+                <div class="kpi-meta" id="kpiOccPctMeta">0% occupancy</div>
+              </div>
+              <div class="kpi-icon red">🚗</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Reserved Slots</div>
+                <div class="kpi-value" id="kpiReserved">0</div>
+                <div class="kpi-meta">Active confirmed holds</div>
+              </div>
+              <div class="kpi-icon amber">⏱</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Waiting (FIFO)</div>
+                <div class="kpi-value" id="kpiWaiting">0</div>
+                <div class="kpi-meta">Linked-list queues</div>
+              </div>
+              <div class="kpi-icon cyan">⏳</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Priority Queue</div>
+                <div class="kpi-value" id="kpiPriority">0</div>
+                <div class="kpi-meta">Binary min-heap</div>
+              </div>
+              <div class="kpi-icon purple">★</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Occupancy Rate</div>
+                <div class="kpi-value" id="kpiOccupancyPct">0%</div>
+                <div class="kpi-meta">Real-time utilization</div>
+              </div>
+              <div class="kpi-icon blue">📊</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Daily Revenue</div>
+                <div class="kpi-value" id="kpiRevenue">₹0</div>
+                <div class="kpi-meta" id="kpiDeparturesMeta">0 completed today</div>
+              </div>
+              <div class="kpi-icon green">₹</div>
+            </div>
+          </div>
+
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Parking Utilization & Quick Actions</h3>
+                  <p class="card-subtitle">Live status backed by C++ HashTable, Queues, and Min-Heaps</p>
+                </div>
+                <span class="badge badge-blue" id="dashLoadFactorBadge">Load Factor: 0.00</span>
+              </div>
+
+              <div class="mb-18">
+                <div
+                  style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px;">
+                  <span>Overall Lot Occupancy</span>
+                  <span id="dashProgressLabel">0 / 0 slots occupied</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="dashProgressFill" style="width:0%;"></div>
+                </div>
+              </div>
+
+              <div class="grid-2 mb-16" id="dashCategoryGrid"></div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+                <button class="btn btn-primary" onclick="navigateTo('entry')">+ Park Vehicle</button>
+                <button class="btn btn-outline" onclick="navigateTo('exit')">← Exit Vehicle</button>
+                <button class="btn btn-outline" onclick="navigateTo('map')">Open Parking Map</button>
+                <button class="btn btn-soft-primary" onclick="navigateTo('visualizer')">Open DS Visualizer →</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recent Vehicle Activity</h3>
+                  <p class="card-subtitle">Live events from allocation & exit engine</p>
+                </div>
+              </div>
+              <div class="activity-list" id="recentActivityList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: VEHICLE ENTRY ================= -->
+        <section class="page-view" id="page-entry">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Vehicle Entry & Smart Slot Allocation</h3>
+                  <p class="card-subtitle">Normalized key lookup in custom HashTable, then nearest compatible slot or
+                    queue</p>
+                </div>
+              </div>
+              <form id="entryForm" class="form-grid">
+                <div class="form-group">
+                  <label for="entryReg">Registration Number *</label>
+                  <input class="input mono" id="entryReg" placeholder="e.g., KA01AB1234" required
+                    style="text-transform:uppercase;" />
+                </div>
+                <div class="form-group">
+                  <label for="entryType">Vehicle Type *</label>
+                  <select class="input" id="entryType">
+                    <option value="CAR">Standard Car (₹30/hr)</option>
+                    <option value="BIKE">Bike / Two-Wheeler (₹10/hr)</option>
+                    <option value="EV">Electric Vehicle — EV Charging (₹40/hr)</option>
+                    <option value="ACCESSIBLE_CAR">Accessible Car (₹30/hr)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="entryPriority">Priority Category *</label>
+                  <select class="input" id="entryPriority">
+                    <option value="REGULAR">4 — Regular Vehicle (FIFO Queue)</option>
+                    <option value="EMERGENCY">1 — Authorized Emergency Vehicle</option>
+                    <option value="ACCESSIBLE">2 — Accessible Parking Eligible</option>
+                    <option value="RESERVATION">3 — Confirmed Reservation Holder</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="entryResRef">Reservation Reference (optional)</label>
+                  <input class="input mono" id="entryResRef" placeholder="e.g., RES1001" />
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="entryAccessible" />
+                    <span>Accessible Parking Eligibility Verified</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="entryEmergencyVerified" />
+                    <span>Emergency Authority Verified</span>
+                  </label>
+                </div>
+                <div class="form-group full">
+                  <label for="entryNote">Notes / Vehicle Description (optional)</label>
+                  <input class="input" id="entryNote" placeholder="e.g., White Sedan, Ambulance Unit #4, etc." />
+                </div>
+                <div class="form-group full" style="display:flex;flex-direction:row;gap:10px;">
+                  <button type="submit" class="btn btn-primary">Allocate Parking Slot</button>
+                  <button type="reset" class="btn btn-outline">Clear Form</button>
+                </div>
+              </form>
+              <div id="entryResult"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Allocation Rules & Priority Order</h3>
+                  <p class="card-subtitle">Strict compatibility enforced by C++ backend</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:11px;font-size:13px;">
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--danger-soft);color:var(--danger);">1</div>
+                  <div><strong>Emergency (Priority 1)</strong>
+                    <div class="activity-time">Highest priority within its physically compatible category only.</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--purple-soft);color:var(--purple);">2</div>
+                  <div><strong>Accessible Eligible (Priority 2)</strong>
+                    <div class="activity-time">Requires verified permit for Accessible Car slots.</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--warning-soft);color:var(--warning);">3</div>
+                  <div><strong>Confirmed Reservation (Priority 3)</strong>
+                    <div class="activity-time">Claims its reserved slot directly if still active.</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--cyan-soft);color:var(--cyan);">4</div>
+                  <div><strong>Regular FIFO (Priority 4)</strong>
+                    <div class="activity-time">Enqueued into custom linked-list queue; ties broken by arrival sequence.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style="margin-top:16px;padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:12.5px;">
+                <strong>Compatibility Guarantee:</strong> An emergency standard car will <em>never</em> override an
+                Accessible, EV Charging, or Bike slot.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: VEHICLE EXIT ================= -->
+        <section class="page-view" id="page-exit">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Vehicle Exit & Automatic Reallocation</h3>
+                  <p class="card-subtitle">Billing applies strictly to parked time (rounded up to next hour, ₹10–₹40/hr)
+                  </p>
+                </div>
+              </div>
+              <form id="exitForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input class="input mono" id="exitReg" placeholder="Enter parked registration (e.g., KA01AB1234)"
+                  style="flex:1;min-width:220px;text-transform:uppercase;" required />
+                <button type="submit" class="btn btn-danger">Process Exit & Generate Bill</button>
+              </form>
+              <div style="margin-top:12px;font-size:12px;color:var(--text-muted);font-weight:600;">Quick Select
+                Currently Parked Vehicles:</div>
+              <div class="chip-row" id="exitQuickChips"></div>
+              <div id="exitResult"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Configurable INR Billing Rules</h3>
+                  <p class="card-subtitle">Loaded directly from data/config.json</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Vehicle Category</th>
+                      <th>Hourly Rate</th>
+                      <th>Rounding Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billingRatesBody">
+                    <tr>
+                      <td>Standard Car</td>
+                      <td class="mono">₹30 / hr</td>
+                      <td>Ceiling (min 1 hr)</td>
+                    </tr>
+                    <tr>
+                      <td>Bike / Two-Wheeler</td>
+                      <td class="mono">₹10 / hr</td>
+                      <td>Ceiling (min 1 hr)</td>
+                    </tr>
+                    <tr>
+                      <td>Electric Vehicle (EV)</td>
+                      <td class="mono">₹40 / hr</td>
+                      <td>Ceiling (min 1 hr)</td>
+                    </tr>
+                    <tr>
+                      <td>Accessible Car</td>
+                      <td class="mono">₹30 / hr</td>
+                      <td>Ceiling (min 1 hr)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">
+                Waiting time inside FIFO or Priority queues is <strong>never billed</strong>. Billing starts only when a
+                vehicle occupies a physical slot.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: INTERACTIVE PARKING MAP ================= -->
+        <section class="page-view" id="page-map">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Interactive Top-Down Parking Map</h3>
+                <p class="card-subtitle">Click any slot to inspect live vehicle details or process instant exit</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select class="select-pill" id="mapCategoryFilter">
+                  <option value="ALL">All Categories</option>
+                  <option value="STANDARD_CAR">Standard Car</option>
+                  <option value="BIKE">Bike</option>
+                  <option value="EV_CHARGING">EV Charging</option>
+                  <option value="ACCESSIBLE_CAR">Accessible Car</option>
+                </select>
+                <select class="select-pill" id="mapStatusFilter">
+                  <option value="ALL">All Statuses</option>
+                  <option value="AVAILABLE">Available</option>
+                  <option value="OCCUPIED">Occupied</option>
+                  <option value="RESERVED">Reserved</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="adminMapModeBtn">Switch to 3D Map</button>
+              </div>
+            </div>
+
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-swatch avail"></span> Available</span>
+              <span class="legend-item"><span class="legend-swatch occ"></span> Occupied</span>
+              <span class="legend-item"><span class="legend-swatch res"></span> Reserved</span>
+              <span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;color:var(--text-muted);">
+                <span>🚗 STD</span>
+                <span>🏍 BIKE</span>
+                <span>⚡ EV</span>
+                <span>♿ ACC</span>
+              </span>
+            </div>
+
+            <div class="lot-canvas" id="parkingMapContainer"></div>
+            <div id="adminMap3DContainer" style="display:none;width:100%;height:480px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0b1220;"></div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: FIFO WAITING QUEUE ================= -->
+        <section class="page-view" id="page-queue">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Regular FIFO Waiting Queues</h3>
+                <p class="card-subtitle">Custom linked-list queues with explicit FRONT and REAR pointers (O(1)
+                  enqueue/dequeue, O(n) cancel)</p>
+              </div>
+              <span class="badge badge-cyan" id="fifoTotalBadge">0 Waiting</span>
+            </div>
+            <div id="fifoQueueContainer"></div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: PRIORITY QUEUE ================= -->
+        <section class="page-view" id="page-priority">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Priority Queues (Binary Min-Heap)</h3>
+                <p class="card-subtitle">Separate category heaps showing both raw heap array order and logical
+                  extraction order</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge badge-green" id="pqValidBadge">✓ Heap Property Valid</span>
+                <span class="badge badge-purple" id="pqTotalBadge">0 Priority Waiting</span>
+              </div>
+            </div>
+            <div id="priorityQueueContainer"></div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: VEHICLE SEARCH ================= -->
+        <section class="page-view" id="page-search">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Vehicle Search (Custom Hash Table)</h3>
+                <p class="card-subtitle">Average-case O(1) lookup via separate chaining with normalized registration
+                  keys</p>
+              </div>
+            </div>
+            <form id="searchForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input class="input mono" id="searchInput"
+                placeholder="Enter registration number (case/spaces ignored, e.g. ka 01 ab 1234)"
+                style="flex:1;min-width:240px;text-transform:uppercase;" required />
+              <button type="submit" class="btn btn-primary">Search Hash Table</button>
+            </form>
+            <div id="searchResult"></div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: RESERVATIONS ================= -->
+        <section class="page-view" id="page-reservations">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Active & Historical Reservations</h3>
+                  <p class="card-subtitle">Expired reservations automatically release their reserved slots</p>
+                </div>
+                <span class="badge badge-amber" id="resActiveBadge">0 Active</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ref ID</th>
+                      <th>Vehicle</th>
+                      <th>Slot</th>
+                      <th>Category</th>
+                      <th>Expires</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reservationsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Create Reservation</h3>
+                  <p class="card-subtitle">Validates eligibility & slot compatibility</p>
+                </div>
+              </div>
+              <form id="reservationForm" class="form-grid">
+                <div class="form-group full">
+                  <label for="resReg">Vehicle Registration *</label>
+                  <input class="input mono" id="resReg" placeholder="e.g., KA07RS5555" style="text-transform:uppercase;"
+                    required />
+                </div>
+                <div class="form-group">
+                  <label for="resType">Vehicle Type *</label>
+                  <select class="input" id="resType">
+                    <option value="CAR">Standard Car</option>
+                    <option value="BIKE">Bike</option>
+                    <option value="EV">EV</option>
+                    <option value="ACCESSIBLE_CAR">Accessible Car</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="resDuration">Hold Duration (min) *</label>
+                  <input class="input" id="resDuration" type="number" min="1" max="1440" value="30" required />
+                </div>
+                <div class="form-group full">
+                  <label for="resSlotId">Preferred Slot ID (optional)</label>
+                  <input class="input mono" id="resSlotId" placeholder="Leave blank for nearest compatible slot"
+                    style="text-transform:uppercase;" />
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="resAccessible" />
+                    <span>Accessible Parking Eligibility Verified</span>
+                  </label>
+                </div>
+                <div class="form-group full">
+                  <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: PARKING HISTORY ================= -->
+        <section class="page-view" id="page-history">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Completed Parking History (Custom Heap Sort)</h3>
+                <p class="card-subtitle">Sorted server-side via C++ Heap Sort O(n log n) with CSV export & printable
+                  receipts</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-purple" id="heapSortStatsBadge">Heap Sort: 0 comps, 0 swaps</span>
+                <a class="btn btn-outline btn-sm" href="/api/history/export" download="parking_history.csv">⬇ Export
+                  CSV</a>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <input class="input" id="historySearch" placeholder="Search reg, slot, or ID..."
+                style="max-width:220px;" />
+              <select class="select-pill" id="historyType">
+                <option value="ALL">All Types</option>
+                <option value="CAR">Car</option>
+                <option value="BIKE">Bike</option>
+                <option value="EV">EV</option>
+                <option value="ACCESSIBLE_CAR">Accessible Car</option>
+              </select>
+              <input class="input" id="historyDate" type="date" style="max-width:170px;" />
+              <select class="select-pill" id="historySortBy">
+                <option value="entryTime">Heap Sort: Entry Time</option>
+                <option value="duration">Heap Sort: Duration</option>
+                <option value="charges">Heap Sort: Charges</option>
+              </select>
+              <select class="select-pill" id="historyOrder">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="historyApplyBtn">Apply</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Duration</th>
+                    <th>Wait</th>
+                    <th>Charges</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: ANALYTICS ================= -->
+        <section class="page-view" id="page-analytics">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value" id="anRevenue">₹0</div>
+                <div class="kpi-meta">From completed records</div>
+              </div>
+              <div class="kpi-icon green">₹</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Avg Parking Duration</div>
+                <div class="kpi-value" id="anAvgDur">0m</div>
+                <div class="kpi-meta">Actual parked time</div>
+              </div>
+              <div class="kpi-icon blue">⏱</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Avg Waiting Time</div>
+                <div class="kpi-value" id="anAvgWait">0s</div>
+                <div class="kpi-meta">Queued sessions</div>
+              </div>
+              <div class="kpi-icon amber">⏳</div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Sliding Window Peak</div>
+                <div class="kpi-value" id="anPeakWindow" style="font-size:21px;">--</div>
+                <div class="kpi-meta" id="anPeakMeta">Lab Module 1 window</div>
+              </div>
+              <div class="kpi-icon purple">🔥</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-18">
+            <div class="card">
+              <h3 class="card-title">Daily Arrivals & Departures</h3>
+              <div class="chart-box"><canvas id="chartDaily"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Daily Revenue (INR)</h3>
+              <div class="chart-box"><canvas id="chartRevenue"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Peak Parking Hours (Sliding Window Highlighted)</h3>
+              <div class="chart-box"><canvas id="chartHourly"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Vehicle Category Distribution</h3>
+              <div class="chart-box"><canvas id="chartCategory"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Parking Duration Distribution</h3>
+              <div class="chart-box"><canvas id="chartDuration"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Live Occupancy by Category</h3>
+              <div class="chart-box"><canvas id="chartOccupancy"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE: DATA STRUCTURE VISUALIZER ================= -->
+        <section class="page-view" id="page-visualizer">
+          <div class="tabs">
+            <button class="tab-btn active" data-vtab="hash">1. Hash Table (Separate Chaining)</button>
+            <button class="tab-btn" data-vtab="queue">2. FIFO Queue (Linked List)</button>
+            <button class="tab-btn" data-vtab="heap">3. Binary Min-Heap & Tree</button>
+            <button class="tab-btn" data-vtab="complexity">4. Complexity Analyzer</button>
+          </div>
+
+          <!-- Hash Table Visualizer -->
+          <div class="tab-panel active" id="vtab-hash">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Live Hash Table Visualizer</h3>
+                  <p class="card-subtitle">Polynomial rolling hash (base 31) mod bucketCount with Singly Linked List
+                    chaining</p>
+                </div>
+                <form id="vizHashSearchForm" style="display:flex;gap:8px;">
+                  <input class="input mono" id="vizHashSearchInput" placeholder="Trace key lookup..."
+                    style="width:190px;text-transform:uppercase;" />
+                  <button type="submit" class="btn btn-primary btn-sm">Trace Search</button>
+                </form>
+              </div>
+              <div class="grid-3 mb-16" id="vizHashMetrics"></div>
+              <div id="vizHashTraceBox" style="display:none;margin-bottom:14px;"></div>
+              <div id="vizHashBuckets"></div>
+            </div>
+          </div>
+
+          <!-- Queue Visualizer -->
+          <div class="tab-panel" id="vtab-queue">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Live Linked-List Queue Visualizer</h3>
+                  <p class="card-subtitle">Explicit node pointers: FRONT → node.next → ... → REAR → NULL</p>
+                </div>
+              </div>
+              <div id="vizQueueContainer"></div>
+            </div>
+          </div>
+
+          <!-- Heap Visualizer -->
+          <div class="tab-panel" id="vtab-heap">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Live Binary Min-Heap Visualizer</h3>
+                  <p class="card-subtitle">Zero-based indexing: parent=(i-1)/2, left=2i+1, right=2i+2</p>
+                </div>
+                <select class="select-pill" id="vizHeapCategory">
+                  <option value="STANDARD_CAR">Standard Car Heap</option>
+                  <option value="EV_CHARGING">EV Charging Heap</option>
+                  <option value="ACCESSIBLE_CAR">Accessible Car Heap</option>
+                  <option value="BIKE">Bike Heap</option>
+                </select>
+              </div>
+              <h4 style="margin:6px 0 8px;font-size:13px;">Array Representation (Actual Backing Vector)</h4>
+              <div class="heap-array-strip" id="vizHeapArray"></div>
+              <h4 style="margin:12px 0 8px;font-size:13px;">Complete Binary Tree Representation</h4>
+              <div class="heap-tree-wrap" id="vizHeapTree"></div>
+
+              <div style="margin-top:16px;">
+                <div
+                  style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                  <h4 style="margin:0;font-size:13px;">Latest C++ Heap Operation Trace Replay</h4>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-outline btn-sm" id="tracePrevBtn">‹ Prev</button>
+                    <button class="btn btn-primary btn-sm" id="tracePlayBtn">▶ Play Steps</button>
+                    <button class="btn btn-outline btn-sm" id="traceNextBtn">Next ›</button>
+                  </div>
+                </div>
+                <div class="trace-box" id="vizHeapTraceBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complexity Analyzer -->
+          <div class="tab-panel" id="vtab-complexity">
+            <div class="card mb-18">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Theoretical vs. Actual Complexity Analyzer</h3>
+                  <p class="card-subtitle">Distinguishes asymptotic syllabus complexity from live backend measurements
+                  </p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Data Structure</th>
+                      <th>Operations</th>
+                      <th>Average Case</th>
+                      <th>Worst Case</th>
+                      <th>Space</th>
+                      <th>Live Measured Metric</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vizComplexityBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recent C++ Backend Operation Traces</h3>
+                  <p class="card-subtitle">Actual measured execution time (µs), comparisons, and swaps</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Structure</th>
+                      <th>Operation</th>
+                      <th>Target Key</th>
+                      <th>Complexity</th>
+                      <th>Comps / Swaps</th>
+                      <th>Time (µs)</th>
+                      <th>Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vizTracesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN 2.0: USERS ================= -->
+        <section class="page-view" id="page-users">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Registered Users &amp; Eligibility Verification</h3>
+                <p class="card-subtitle" id="admUsersSummary">Password hashes are never exposed via API</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input class="input" id="admUserSearch" placeholder="Search name, email, or ID..." style="width:220px;" />
+                <button class="btn btn-primary btn-sm" id="admUserSearchBtn">Search</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Customer</th><th>Role</th><th>Vehicles &amp; Verification</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="admUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN 2.0: PAYMENTS ================= -->
+        <section class="page-view" id="page-payments">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Payment Transactions</h3>
+                <p class="card-subtitle" id="admPayTotal">Simulated checkout records</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input class="input" id="admPaySearch" placeholder="Txn ref, reg, email..." style="width:190px;" />
+                <select class="select-pill" id="admPayStatus">
+                  <option value="ALL">All Statuses</option>
+                  <option value="SUCCESS">Success</option>
+                  <option value="FAILED">Failed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="admPayApplyBtn">Apply</button>
+                <a class="btn btn-outline btn-sm" href="/api/admin/payments/export" download="parksmart_payments.csv">⬇ CSV</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Txn Ref</th><th>Customer</th><th>Vehicle / Slot</th><th>Amount</th><th>Method</th><th>Status</th><th>Timestamp</th></tr></thead>
+                <tbody id="admPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN 2.0: AUDIT LOG ================= -->
+        <section class="page-view" id="page-audit">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Security &amp; Operations Audit Log</h3>
+                <p class="card-subtitle">Tracks logins, denied admin attempts, eligibility verifications, payments &amp; exit overrides</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Action</th><th>Actor</th><th>Target</th><th>Reason / Details</th><th>Timestamp</th></tr></thead>
+                <tbody id="admAuditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== SLOT INSPECTOR MODAL ==================== -->
+  <div class="modal-backdrop" id="slotModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="slotModalTitle">Slot Details</h3>
+        <button class="icon-btn" onclick="closeModal('slotModal')">✕</button>
+      </div>
+      <div class="modal-body" id="slotModalBody"></div>
+      <div class="modal-footer" id="slotModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT MODAL ==================== -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Parking Payment Receipt</h3>
+        <button class="icon-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨 Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button class="icon-btn" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body" id="confirmModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" id="confirmModalOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOASTS ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/visualizer.js"></script>
+  <script src="/js/map3d.js"></script>
+  <script src="/js/receipt.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/admin_ext.js"></script>
+</body>
+
+</html>

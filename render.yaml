@@ -1,0 +1,27 @@
+# Render Deployment Blueprint for Park-Smart 2.0
+# NOTE: Persistent Disks require a paid Render instance. On the free tier,
+#       the server runs cleanly with ephemeral JSON files and seeds demo data on startup.
+services:
+  - type: web
+    name: park-smart-2
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DATA_DIR
+        value: /app/data
+      - key: FORCE_SECURE_COOKIE
+        value: "1"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Park-Smart Admin
+    # Uncomment on paid Render plans to make JSON storage durable across redeploys:
+    # disk:
+    #   name: parksmart-data
+    #   mountPath: /app/data
+    #   sizeGB: 1
