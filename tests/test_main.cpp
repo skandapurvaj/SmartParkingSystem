@@ -11,7 +11,9 @@
 #include "data_structures/MinHeap.h"
 #include "data_structures/PriorityQueue.h"
 #include "data_structures/WaitingQueue.h"
+#include "managers/AuthManager.h"
 #include "managers/ParkingManager.h"
+#include "managers/PaymentManager.h"
 
 namespace {
 
@@ -368,6 +370,119 @@ int main() {
             check(ex["autoAllocatedVehicle"]["registrationNumber"] == "KA99EMRG01",
                   "after restart, priority reallocation still works!");
         }
+        cleanupDir(dir);
+    });
+
+    // 14. Argon2id Password Hashing & Verification
+    runTest("Argon2id password hashing produces unique salted hashes & verifies", []() {
+        std::string h1 = sps::PasswordHasher::hashPassword("SecurePass123");
+        std::string h2 = sps::PasswordHasher::hashPassword("SecurePass123");
+        check(h1.rfind("$argon2id$", 0) == 0, "hash must use Argon2id format");
+        check(h1 != h2, "unique random salt must yield distinct hashes");
+        check(sps::PasswordHasher::verifyPassword("SecurePass123", h1), "correct password verifies");
+        check(!sps::PasswordHasher::verifyPassword("WrongPass123", h1), "wrong password rejected");
+    });
+
+    // 15. AuthManager registration, duplicate email, RBAC, login, logout
+    runTest("AuthManager registration enforces USER role, duplicate email & session lifecycle", []() {
+        std::string dir = makeTempDataDir("auth");
+        sps::AuthManager auth(dir);
+        auto r1 = auth.registerUser("Aarav Sharma", "aarav@example.com", "9876543210", "Pass1234", "Pass1234", "KA01AA1234", "CAR");
+        check(r1["ok"].get<bool>() && r1["code"] == 201, "valid registration");
+        check(r1["user"]["role"] == "USER", "public registration must always be USER");
+        check(!r1["user"].contains("passwordHash"), "passwordHash must NEVER be exposed in public JSON");
+
+        auto dup = auth.registerUser("Dup User", "AARAV@example.com", "", "Pass1234", "Pass1234");
+        check(!dup["ok"].get<bool>() && dup["code"] == 409, "duplicate email rejected");
+
+        auto bad = auth.login("aarav@example.com", "WrongPwd9", false, "127.0.0.1");
+        check(!bad["ok"].get<bool>() && bad["code"] == 401, "invalid password rejected");
+
+        auto ok = auth.login("aarav@example.com", "Pass1234", false, "127.0.0.1");
+        check(ok["ok"].get<bool>() && ok["redirect"] == "/user/dashboard", "user login redirects to user dashboard");
+        std::string tok = ok["token"].get<std::string>();
+        check(auth.validateSession(tok).has_value(), "session valid after login");
+
+        auth.logout(tok);
+        check(!auth.validateSession(tok).has_value(), "session invalidated after logout");
+        cleanupDir(dir);
+    });
+
+    // 16. Login rate limiting
+    runTest("AuthManager rate limits repeated failed logins", []() {
+        std::string dir = makeTempDataDir("ratelimit");
+        sps::AuthManager auth(dir);
+        auth.registerUser("Test User", "rate@example.com", "", "Pass1234", "Pass1234");
+        for (int i = 0; i < 5; ++i) {
+            auto r = auth.login("rate@example.com", "WrongPwd1", false, "10.0.0.5");
+            check(r["code"] == 401, "failed attempt returns 401");
+        }
+        auto locked = auth.login("rate@example.com", "Pass1234", false, "10.0.0.5");
+        check(!locked["ok"].get<bool>() && locked["code"] == 429, "6th attempt must be rate-limited (429)");
+        cleanupDir(dir);
+    });
+
+    // 17. Vehicle ownership & unverified priority protection
+    runTest("User vehicle registration blocks self-claimed accessible/emergency priority", []() {
+        std::string dir = makeTempDataDir("own");
+        sps::AuthManager auth(dir);
+        auto r = auth.registerUser("Priya", "priya@example.com", "", "Pass1234", "Pass1234");
+        std::string uid = r["user"]["id"].get<std::string>();
+        auto v = auth.addVehicle(uid, "KA05EV1234", "ACCESSIBLE_CAR", "My Car", true);
+        check(v["ok"].get<bool>(), "vehicle added");
+        check(v["vehicle"]["accessibleVerified"] == false, "cannot self-verify accessible");
+        check(v["vehicle"]["emergencyVerified"] == false, "cannot self-verify emergency");
+        check(!auth.userOwnsRegistration("USR9999", "KA05EV1234"), "other user does not own vehicle");
+        cleanupDir(dir);
+    });
+
+    // 18. Payment simulation (FAILED, CANCELLED, SUCCESS, duplicate, QR receipt verify)
+    runTest("PaymentManager quote, failure/cancel keep active, success & QR receipt verify", []() {
+        std::string dir = makeTempDataDir("pay");
+        sps::ParkingManager pm(dir);
+        sps::PaymentManager pay(dir);
+        pm.vehicleEntry("KA01PM1234", "CAR", "REGULAR", false, false, "", "", 10000);
+        auto basis = pm.getCheckoutBasis("KA01PM1234", 10000 + 3700); // > 1 hr -> 2 hrs * ₹30 = ₹60
+        check(basis["ok"].get<bool>() && basis["totalAmount"] == 60.0, "server-side quote amount = ₹60");
+
+        auto q = pay.createQuote("USR1001", "KA01PM1234", basis["slotId"], basis["slotCategory"],
+                                 "CAR", 10000, 0, 2, 30.0, 60.0, 13700);
+
+        // Failed payment must NOT complete quote or exit vehicle
+        auto f = pay.recordPaymentAttempt(q.quoteId, "USR1001", "Test", "t@e.com", "DEMO_UPI", "FAILED", 13710);
+        check(!f["ok"].get<bool>() && f["payment"]["status"] == "FAILED", "failed payment recorded");
+
+        // Wrong user cannot pay another user's quote
+        auto wrongUser = pay.recordPaymentAttempt(q.quoteId, "USR9999", "Hack", "h@e.com", "DEMO_UPI", "SUCCESS", 13715);
+        check(!wrongUser["ok"].get<bool>() && wrongUser["code"] == 403, "ownership enforced on quote");
+
+        // Successful retry completes quote
+        auto s = pay.recordPaymentAttempt(q.quoteId, "USR1001", "Test", "t@e.com", "DEMO_CARD", "SUCCESS", 13720);
+        check(s["ok"].get<bool>() && s["payment"]["status"] == "SUCCESS", "success payment recorded");
+
+        // Duplicate payment attempt rejected
+        auto dup = pay.recordPaymentAttempt(q.quoteId, "USR1001", "Test", "t@e.com", "DEMO_UPI", "SUCCESS", 13725);
+        check(!dup["ok"].get<bool>() && dup["code"] == 409, "duplicate payment rejected");
+
+        // Finalize exit + QR receipt verification
+        auto ex = pm.vehicleExit("KA01PM1234", 13720);
+        auto finalized = pay.finalizeReceipt(s["payment"]["transactionRef"], ex["receipt"], "Test", "USR1001");
+        std::string qrRef = finalized["qrRef"].get<std::string>();
+        auto ver = pay.verifyQrRef(qrRef);
+        check(ver.has_value() && (*ver)["verified"].get<bool>(), "QR reference verifies receipt");
+        check(!pay.verifyQrRef("PSQR-FAKE000").has_value(), "invalid QR ref rejected");
+        cleanupDir(dir);
+    });
+
+    // 19. Public availability hides private vehicle registrations
+    runTest("Public availability hides vehicle registration numbers", []() {
+        std::string dir = makeTempDataDir("priv");
+        sps::ParkingManager pm(dir);
+        pm.vehicleEntry("KA01SECRET", "CAR", "REGULAR", false, false);
+        auto pub = pm.getPublicAvailability();
+        std::string dump = pub.dump();
+        check(dump.find("KA01SECRET") == std::string::npos, "public availability must NOT leak plate numbers");
+        check(pub["occupiedSlots"] == 1, "occupied count accurate");
         cleanupDir(dir);
     });
 

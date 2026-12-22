@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Park-Smart 2.0</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-elevated: #0f172a;
+      --bg-subtle: #162238;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #243554;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+    }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(37,99,235,0.22), transparent 40%), radial-gradient(circle at 80% 80%, rgba(6,182,212,0.18), transparent 40%), #070d19;
+    }
+    .auth-shell {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #243554;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+      background: #0f172a;
+    }
+    .auth-visual {
+      background: linear-gradient(155deg, #1d4ed8, #0f172a 72%);
+      padding: 40px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+    .auth-form-panel { padding: 36px 34px; }
+    .pwd-wrap { position: relative; }
+    .pwd-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: 0;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .msg-box { padding: 11px 13px; border-radius: 9px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .msg-box.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fecaca; }
+    .msg-box.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #bbf7d0; }
+    @media (max-width: 780px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-visual { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <div>
+        <a href="/" style="display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font-weight:800;font-size:18px;">
+          <div class="brand-logo" style="width:38px;height:38px;">P</div>
+          <span>Park-Smart 2.0</span>
+        </a>
+        <h2 style="font-size:30px;line-height:1.15;margin:36px 0 12px;font-weight:800;">Welcome to Intelligent Parking.</h2>
+        <p style="color:#dbeafe;font-size:14.5px;line-height:1.6;">
+          Reserve slots in real time, monitor your queue position, check out with QR-verified receipts, and explore the interactive 3D parking plaza.
+        </p>
+      </div>
+      <div style="font-size:12.5px;color:#bfdbfe;display:flex;flex-direction:column;gap:6px;">
+        <span>🔒 Argon2id password hashing + HttpOnly session cookies</span>
+        <span>🛡 Role-based access control (USER / ADMIN)</span>
+        <span>⚡ CSRF & login rate-limiting enabled</span>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="tabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:22px;">
+        <button class="tab-btn active" id="tabLogin">Sign In</button>
+        <button class="tab-btn" id="tabRegister">Create Account</button>
+      </div>
+
+      <div id="authMsg" class="msg-box"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="form-grid" style="grid-template-columns:1fr;gap:14px;">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input class="input" type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="pwd-wrap">
+            <input class="input" type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:58px;" />
+            <button type="button" class="pwd-toggle" data-toggle="loginPassword">SHOW</button>
+          </div>
+        </div>
+        <label class="checkbox-row" style="background:transparent;border:0;padding:2px 0;">
+          <input type="checkbox" id="rememberMe" />
+          <span style="font-size:12.5px;color:#cbd5e1;">Keep me signed in for 7 days (secure cookie)</span>
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Sign In</button>
+        <div style="font-size:12px;color:#94a3b8;text-align:center;">
+          <a href="/" style="color:#60a5fa;text-decoration:none;">← Back to Landing Page</a>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="form-grid" style="display:none;gap:13px;">
+        <div class="form-group full">
+          <label for="regName">Full Name *</label>
+          <input class="input" type="text" id="regName" placeholder="e.g., Aarav Sharma" required />
+        </div>
+        <div class="form-group full">
+          <label for="regEmail">Email Address *</label>
+          <input class="input" type="email" id="regEmail" placeholder="aarav@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Phone (optional)</label>
+          <input class="input" type="tel" id="regPhone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label for="regVeh">Vehicle Reg (optional)</label>
+          <input class="input mono" type="text" id="regVeh" placeholder="KA01AB1234" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password *</label>
+          <div class="pwd-wrap">
+            <input class="input" type="password" id="regPassword" placeholder="Min 8 chars (A-Z + 0-9)" required style="padding-right:54px;" />
+            <button type="button" class="pwd-toggle" data-toggle="regPassword">SHOW</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regConfirm">Confirm Password *</label>
+          <input class="input" type="password" id="regConfirm" placeholder="Repeat password" required />
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Create Customer Account</button>
+        </div>
+        <div class="form-group full" style="font-size:11.5px;color:#94a3b8;text-align:center;">
+          Public registration always creates a standard <strong>USER</strong> account.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const msgBox = document.getElementById("authMsg");
+
+    function showMsg(text, ok) {
+      msgBox.className = "msg-box " + (ok ? "ok" : "err");
+      msgBox.textContent = text;
+    }
+
+    function setMode(mode) {
+      const isReg = mode === "register";
+      tabLogin.classList.toggle("active", !isReg);
+      tabRegister.classList.toggle("active", isReg);
+      loginForm.style.display = isReg ? "none" : "grid";
+      registerForm.style.display = isReg ? "grid" : "none";
+      msgBox.style.display = "none";
+      msgBox.className = "msg-box";
+    }
+
+    if (window.location.pathname === "/register") setMode("register");
+    tabLogin.addEventListener("click", () => { setMode("login"); history.replaceState({}, "", "/login"); });
+    tabRegister.addEventListener("click", () => { setMode("register"); history.replaceState({}, "", "/register"); });
+
+    document.querySelectorAll(".pwd-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById(btn.dataset.toggle);
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "HIDE" : "SHOW";
+      });
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value,
+            rememberMe: document.getElementById("rememberMe").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showMsg(data.error || "Sign in failed.", false); return; }
+        if (data.csrfToken) sessionStorage.setItem("ps_csrf", data.csrfToken);
+        window.location.href = data.redirect || "/user/dashboard";
+      } catch (err) {
+        showMsg("Could not connect to server.", false);
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: document.getElementById("regName").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            phone: document.getElementById("regPhone").value.trim(),
+            vehicleRegistration: document.getElementById("regVeh").value.trim(),
+            password: document.getElementById("regPassword").value,
+            confirmPassword: document.getElementById("regConfirm").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showMsg(data.error || "Registration failed.", false); return; }
+        const email = document.getElementById("regEmail").value.trim();
+        setMode("login");
+        document.getElementById("loginEmail").value = email;
+        showMsg("Account created! Please sign in with your password.", true);
+      } catch (err) {
+        showMsg("Could not connect to server.", false);
+      }
+    });
+
+    // If already authenticated, redirect cleanly
+    fetch("/api/auth/me").then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.ok && d.session) {
+        sessionStorage.setItem("ps_csrf", d.session.csrfToken || "");
+        window.location.href = d.session.role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard";
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

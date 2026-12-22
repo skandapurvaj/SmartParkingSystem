@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Park-Smart 2.0 — Smarter Parking. Seamless Experience.</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-elevated: #0f172a;
+      --bg-subtle: #162238;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #223352;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: radial-gradient(circle at 80% 10%, rgba(37,99,235,0.20), transparent 40%), radial-gradient(circle at 10% 30%, rgba(6,182,212,0.14), transparent 35%), #070d19; color: #f1f5f9; }
+    .lp-nav { position: sticky; top: 0; z-index: 60; backdrop-filter: blur(12px); background: rgba(7,13,25,0.82); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .lp-nav-inner { max-width: 1220px; margin: 0 auto; padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .lp-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .lp-links { display: flex; gap: 22px; align-items: center; }
+    .lp-links a { color: #cbd5e1; text-decoration: none; font-size: 13.5px; font-weight: 600; transition: color 0.15s; }
+    .lp-links a:hover { color: #fff; }
+    .lp-actions { display: flex; gap: 10px; align-items: center; }
+    .lp-section { max-width: 1220px; margin: 0 auto; padding: 68px 22px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; min-height: 76vh; padding-top: 38px; padding-bottom: 40px; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 99px; background: rgba(59,130,246,0.16); border: 1px solid rgba(59,130,246,0.35); color: #93c5fd; font-size: 12px; font-weight: 700; margin-bottom: 18px; }
+    .hero-title { font-size: clamp(34px, 5vw, 56px); line-height: 1.06; font-weight: 900; letter-spacing: -0.03em; margin: 0 0 18px; background: linear-gradient(120deg, #ffffff, #93c5fd 55%, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub { font-size: 16.5px; color: #cbd5e1; max-width: 520px; line-height: 1.65; margin: 0 0 28px; }
+    .hero-3d-frame { border-radius: 20px; overflow: hidden; border: 1px solid rgba(59,130,246,0.35); box-shadow: 0 24px 60px rgba(0,0,0,0.55); background: #0b1220; position: relative; }
+    .hero-3d-canvas { width: 100%; height: 400px; }
+    .hero-3d-badge { position: absolute; top: 14px; left: 14px; background: rgba(15,23,42,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 700; color: #86efac; display: flex; align-items: center; gap: 7px; }
+    .avail-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .avail-card { background: rgba(15,23,42,0.85); border: 1px solid #223352; border-radius: 16px; padding: 20px; text-align: center; }
+    .avail-num { font-size: 34px; font-weight: 900; letter-spacing: -0.02em; }
+    .step-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .step-card { background: rgba(15,23,42,0.75); border: 1px solid #223352; border-radius: 16px; padding: 20px 16px; position: relative; }
+    .step-num { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #06b6d4); display: grid; place-items: center; font-weight: 800; font-size: 14px; margin-bottom: 12px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .feat-card { background: rgba(15,23,42,0.75); border: 1px solid #223352; border-radius: 16px; padding: 22px; transition: border-color 0.2s, transform 0.2s; }
+    .feat-card:hover { border-color: #3b82f6; transform: translateY(-3px); }
+    .feat-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(59,130,246,0.16); display: grid; place-items: center; font-size: 21px; margin-bottom: 12px; }
+    .section-head { text-align: center; margin-bottom: 36px; }
+    .section-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .section-head p { color: #94a3b8; margin: 0; font-size: 15px; }
+    .lp-footer { border-top: 1px solid #1e293b; background: #050a14; padding: 36px 22px; }
+    .lp-footer-inner { max-width: 1220px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; color: #94a3b8; font-size: 13px; }
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .avail-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feat-grid { grid-template-columns: 1fr; }
+      .lp-links { display: none; }
+    }
+  </style>
+  <script src="/assets/three.min.js"></script>
+  <script src="/assets/OrbitControls.js"></script>
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="lp-nav">
+    <div class="lp-nav-inner">
+      <a href="#home" class="lp-brand">
+        <div class="brand-logo" style="width:36px;height:36px;font-size:16px;">P</div>
+        <span>Park-Smart <span style="color:#60a5fa;font-weight:700;">2.0</span></span>
+      </a>
+      <nav class="lp-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#availability">Parking Availability</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="lp-actions">
+        <a href="/login" class="btn btn-outline btn-sm">Login</a>
+        <a href="/register" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="lp-section hero-grid" id="home">
+    <div>
+      <div class="hero-pill">● Powered by C++17 Advanced Data Structures</div>
+      <h1 class="hero-title">Smarter Parking. Seamless Experience.</h1>
+      <p class="hero-sub">
+        Real-time parking slot allocation powered by custom Hash Tables, Linked-List FIFO Queues,
+        and Binary Min-Heap Priority Queues — now with interactive 3D visualization, digital reservations,
+        simulated checkout, and QR-verified receipts.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/register" class="btn btn-primary" style="padding:12px 24px;font-size:14.5px;">Get Started Free →</a>
+        <a href="/login" class="btn btn-outline" style="padding:12px 24px;font-size:14.5px;">Sign In</a>
+      </div>
+      <div style="margin-top:26px;display:flex;gap:22px;font-size:12.5px;color:#94a3b8;flex-wrap:wrap;">
+        <span>✓ Zero Fake Data</span>
+        <span>✓ Argon2id Security</span>
+        <span>✓ Live 3D WebGL Map</span>
+      </div>
+    </div>
+
+    <div class="hero-3d-frame">
+      <div class="hero-3d-badge"><span class="status-dot"></span> Live 3D Lot Preview</div>
+      <div class="hero-3d-canvas" id="heroMap3D"></div>
+    </div>
+  </section>
+
+  <!-- Live Anonymous Availability -->
+  <section class="lp-section" id="availability">
+    <div class="section-head">
+      <h2>Live Parking Availability</h2>
+      <p id="pubLotName">Real-time anonymous statistics directly from our C++17 backend</p>
+    </div>
+    <div class="avail-strip mb-18">
+      <div class="avail-card"><div class="kpi-label">Total Slots</div><div class="avail-num" id="pubTotal" style="color:#60a5fa;">--</div></div>
+      <div class="avail-card"><div class="kpi-label">Available Now</div><div class="avail-num" id="pubAvail" style="color:#34d399;">--</div></div>
+      <div class="avail-card"><div class="kpi-label">Occupied</div><div class="avail-num" id="pubOcc" style="color:#f87171;">--</div></div>
+      <div class="avail-card"><div class="kpi-label">Reserved</div><div class="avail-num" id="pubRes" style="color:#fbbf24;">--</div></div>
+    </div>
+    <div class="avail-strip" id="pubCategories"></div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="lp-section" id="how">
+    <div class="section-head">
+      <h2>How It Works</h2>
+      <p>From arrival to digital receipt in five effortless steps</p>
+    </div>
+    <div class="step-grid">
+      <div class="step-card"><div class="step-num">1</div><strong>Create an Account</strong><p style="color:#94a3b8;font-size:12.5px;margin:6px 0 0;">Register securely with Argon2id-protected credentials.</p></div>
+      <div class="step-card"><div class="step-num">2</div><strong>Check Availability</strong><p style="color:#94a3b8;font-size:12.5px;margin:6px 0 0;">View real-time compatible slots on the 3D map.</p></div>
+      <div class="step-card"><div class="step-num">3</div><strong>Reserve or Queue</strong><p style="color:#94a3b8;font-size:12.5px;margin:6px 0 0;">Book a bay or join the fair FIFO / Priority queue.</p></div>
+      <div class="step-card"><div class="step-num">4</div><strong>Park Your Vehicle</strong><p style="color:#94a3b8;font-size:12.5px;margin:6px 0 0;">Check in to confirm physical occupancy of your slot.</p></div>
+      <div class="step-card"><div class="step-num">5</div><strong>Pay & Exit</strong><p style="color:#94a3b8;font-size:12.5px;margin:6px 0 0;">Complete simulated checkout and download your QR receipt.</p></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="lp-section" id="features">
+    <div class="section-head">
+      <h2>Built for Speed, Fairness & Clarity</h2>
+      <p>Production-grade experience backed by textbook Advanced Data Structures</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">⚡</div><h3 style="margin:0 0 6px;">Smart Slot Allocation</h3><p style="color:#94a3b8;font-size:13px;margin:0;">O(1) average Hash Table lookup and nearest compatible bay selection across Car, Bike, EV, and Accessible categories.</p></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><h3 style="margin:0 0 6px;">Real-Time Availability</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Anonymous live availability and hourly pricing synced directly with the C++ backend without exposing private plates.</p></div>
+      <div class="feat-card"><div class="feat-icon">🧊</div><h3 style="margin:0 0 6px;">Interactive 3D Map</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Three.js parking plaza with EV chargers, vehicle models, color-coded occupancy, camera presets, and automatic 2D fallback.</p></div>
+      <div class="feat-card"><div class="feat-icon">★</div><h3 style="margin:0 0 6px;">Priority-Based Queues</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Binary Min-Heap priority processing with FIFO arrival tie-breaking for verified Emergency, Accessible, and Reserved vehicles.</p></div>
+      <div class="feat-card"><div class="feat-icon">📅</div><h3 style="margin:0 0 6px;">Digital Reservations</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Automatic eligibility checks, conflict prevention, and expiry sweeps that release unfulfilled holds instantly.</p></div>
+      <div class="feat-card"><div class="feat-icon">🧾</div><h3 style="margin:0 0 6px;">Easy Checkout & QR Receipts</h3><p style="color:#94a3b8;font-size:13px;margin:0;">Server-calculated INR bills (waiting time excluded), demo UPI/Card/Cash checkout, and printable QR-verifiable receipts.</p></div>
+    </div>
+  </section>
+
+  <!-- About / Pricing -->
+  <section class="lp-section" id="about">
+    <div class="card" style="background:rgba(15,23,42,0.85);border-color:#223352;display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center;">
+      <div>
+        <h2 style="margin:0 0 10px;font-size:24px;">About Park-Smart 2.0</h2>
+        <p style="color:#cbd5e1;font-size:14px;line-height:1.65;margin:0 0 12px;">
+          Developed as a B.Tech CSE (AI & ML) Advanced Data Structures academic project. All core structures
+          (<strong>Hash Table</strong>, <strong>Singly Linked List</strong>, <strong>FIFO Queue</strong>,
+          <strong>Binary Min-Heap</strong>, <strong>Priority Queue</strong>, <strong>Heap Sort</strong>,
+          and <strong>Sliding Window</strong>) run natively in C++17.
+        </p>
+        <p style="color:#94a3b8;font-size:12.5px;margin:0;">
+          Note: Payments are strictly simulated for academic demonstration. No real money or card credentials are collected.
+        </p>
+      </div>
+      <div class="table-wrap" style="border-color:#223352;">
+        <table>
+          <thead><tr><th>Category</th><th>Hourly Rate (INR)</th></tr></thead>
+          <tbody id="pubPricingBody">
+            <tr><td>Standard Car</td><td class="mono">₹30 / hr</td></tr>
+            <tr><td>Bike</td><td class="mono">₹10 / hr</td></tr>
+            <tr><td>Electric Vehicle</td><td class="mono">₹40 / hr</td></tr>
+            <tr><td>Accessible Car</td><td class="mono">₹30 / hr</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lp-footer">
+    <div class="lp-footer-inner">
+      <div><strong>Park-Smart 2.0</strong> — Smart Parking Slot Allocation System</div>
+      <div style="display:flex;gap:18px;">
+        <a href="#features" style="color:#94a3b8;text-decoration:none;">Features</a>
+        <a href="#availability" style="color:#94a3b8;text-decoration:none;">Availability</a>
+        <a href="/login" style="color:#94a3b8;text-decoration:none;">Login</a>
+        <a href="/register" style="color:#94a3b8;text-decoration:none;">Register</a>
+      </div>
+      <div>© 2026 Park-Smart · B.Tech ADS Project</div>
+    </div>
+  </footer>
+
+  <script src="/js/map3d.js"></script>
+  <script>
+    const heroMap = ParkMap3D.create(document.getElementById("heroMap3D"), { previewMode: true });
+
+    async function loadPublicStats() {
+      try {
+        const [availRes, priceRes] = await Promise.all([
+          fetch("/api/public/availability"),
+          fetch("/api/public/pricing")
+        ]);
+        const data = await availRes.json();
+        document.getElementById("pubLotName").textContent = `${data.lotName} · Live anonymous updates every 10s`;
+        document.getElementById("pubTotal").textContent = data.totalSlots;
+        document.getElementById("pubAvail").textContent = data.availableSlots;
+        document.getElementById("pubOcc").textContent = data.occupiedSlots;
+        document.getElementById("pubRes").textContent = data.reservedSlots;
+
+        const icons = { STANDARD_CAR: "🚗", BIKE: "🏍", EV_CHARGING: "⚡", ACCESSIBLE_CAR: "♿" };
+        document.getElementById("pubCategories").innerHTML = (data.categories || []).map(c => `
+          <div class="avail-card" style="text-align:left;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${icons[c.category] || "🅿"} ${c.label}</strong>
+              <span class="badge ${c.available > 0 ? "badge-green" : "badge-red"}">${c.available} free</span>
+            </div>
+            <div style="font-size:12px;color:#94a3b8;">${c.occupied} occupied · ${c.reserved} reserved · ${c.total} total</div>
+          </div>
+        `).join("");
+
+        if (heroMap) heroMap.updateSlots(data.slots || []);
+
+        const p = await priceRes.json();
+        if (p && p.ratesPerHour) {
+          const sym = p.symbol || "₹";
+          document.getElementById("pubPricingBody").innerHTML = `
+            <tr><td>Standard Car</td><td class="mono">${sym}${p.ratesPerHour.CAR ?? 30} / hr</td></tr>
+            <tr><td>Bike</td><td class="mono">${sym}${p.ratesPerHour.BIKE ?? 10} / hr</td></tr>
+            <tr><td>Electric Vehicle</td><td class="mono">${sym}${p.ratesPerHour.EV ?? 40} / hr</td></tr>
+            <tr><td>Accessible Car</td><td class="mono">${sym}${p.ratesPerHour.ACCESSIBLE_CAR ?? 30} / hr</td></tr>
+          `;
+        }
+      } catch (e) {
+        console.warn("Could not load public availability", e);
+      }
+    }
+    loadPublicStats();
+    setInterval(loadPublicStats, 10000);
+  </script>
+</body>
+</html>

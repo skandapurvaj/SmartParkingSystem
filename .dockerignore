@@ -1,5 +1,12 @@
 .git
 .gitignore
+.env
 build/
 data/history.json
 data/parking_state.json
+data/users.json
+data/sessions.json
+data/audit_log.json
+data/payments.json
+data/quotes.json
+data/receipts.json

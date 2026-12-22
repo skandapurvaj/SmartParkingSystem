@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Park-Smart 2.0</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="/assets/three.min.js"></script>
+  <script src="/assets/OrbitControls.js"></script>
+  <script src="/assets/qrcode.js"></script>
+  <style>
+    .map3d-shell { width: 100%; height: 470px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0b1220; position: relative; }
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .pay-method { padding: 12px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg-subtle); cursor: pointer; text-align: center; font-weight: 700; font-size: 13px; color: var(--text); }
+    .pay-method.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    @media (max-width: 720px) { .pay-methods { grid-template-columns: 1fr; } .map3d-shell { height: 340px; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div class="brand-text">
+          <h1>Park-Smart 2.0</h1>
+          <span>Customer Portal</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">My Parking</div>
+        <button class="nav-item active" data-page="overview"><span class="nav-label">Overview</span></button>
+        <button class="nav-item" data-page="find"><span class="nav-label">Find Parking</span></button>
+        <button class="nav-item" data-page="map"><span class="nav-label">3D Parking Map</span><span class="nav-badge accent">3D</span></button>
+        <button class="nav-item" data-page="vehicles"><span class="nav-label">My Vehicles</span></button>
+        <button class="nav-item" data-page="reservations"><span class="nav-label">My Reservations</span></button>
+        <button class="nav-item" data-page="active"><span class="nav-label">Active Parking</span><span class="nav-badge" id="uActiveBadge">0</span></button>
+        <div class="nav-section-title">Records & Account</div>
+        <button class="nav-item" data-page="history"><span class="nav-label">Parking History</span></button>
+        <button class="nav-item" data-page="receipts"><span class="nav-label">Payments & Receipts</span></button>
+        <button class="nav-item" data-page="profile"><span class="nav-label">Profile</span></button>
+        <button class="nav-item" id="uLogoutBtn" style="margin-top:12px;color:#fca5a5;"><span class="nav-label">Logout</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="sidebar-footer-text" id="uSidebarEmail">Authenticated</span>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="sidebarToggleBtn">☰</button>
+          <div class="topbar-title">
+            <h2 id="uPageTitle">Overview</h2>
+            <p id="uWelcome">Welcome to Park-Smart 2.0</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="uNavigate('find')">+ Find Parking</button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">◐</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- OVERVIEW -->
+        <section class="page-view active" id="page-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div><div class="kpi-label">Available Now</div><div class="kpi-value" id="uKpiAvail">--</div><div class="kpi-meta" id="uKpiTotalMeta">Across all zones</div></div><div class="kpi-icon green">✓</div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Active Parking</div><div class="kpi-value" id="uKpiActive">0</div><div class="kpi-meta" id="uKpiSlotMeta">No active slot</div></div><div class="kpi-icon blue">🚗</div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Queue Position</div><div class="kpi-value" id="uKpiQueue">--</div><div class="kpi-meta" id="uKpiQueueMeta">Not waiting</div></div><div class="kpi-icon amber">⏳</div></div>
+            <div class="kpi-card"><div><div class="kpi-label">My Reservations</div><div class="kpi-value" id="uKpiRes">0</div><div class="kpi-meta">Active holds</div></div><div class="kpi-icon purple">📅</div></div>
+          </div>
+
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">My Active Session</h3></div>
+              <div id="uOverviewSession"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Live Availability by Category</h3></div>
+              <div id="uOverviewCategories" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FIND PARKING -->
+        <section class="page-view" id="page-find">
+          <div class="card mb-18">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Find, Reserve or Check In</h3>
+                <p class="card-subtitle">Final allocation is always validated by the C++17 ParkingManager</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Your Registered Vehicle *</label>
+                <select class="input" id="uFindVehicle"></select>
+              </div>
+              <div class="form-group">
+                <label>Reservation Hold Duration (minutes)</label>
+                <input class="input" type="number" id="uFindDuration" min="5" max="1440" value="30" />
+              </div>
+              <div class="form-group full" style="display:flex;flex-direction:row;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="uReserveBtn">Reserve Nearest Compatible Slot</button>
+                <button class="btn btn-success" id="uParkNowBtn">Check In / Park Now (or Join Queue)</button>
+                <button class="btn btn-outline" onclick="uNavigate('vehicles')">+ Add Vehicle</button>
+              </div>
+            </div>
+            <div id="uFindResult"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Compatible Available Slots</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Slot ID</th><th>Category</th><th>Distance</th><th>Rate</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="uCompatSlotsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3D PARKING MAP -->
+        <section class="page-view" id="page-map">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Interactive 3D Parking Map</h3>
+                <p class="card-subtitle">Privacy-filtered view: your slot is highlighted in blue; other customers' plates stay hidden</p>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <select class="select-pill" id="uMapCatFilter">
+                  <option value="ALL">All Categories</option>
+                  <option value="STANDARD_CAR">Standard Car</option>
+                  <option value="BIKE">Bike</option>
+                  <option value="EV_CHARGING">EV Charging</option>
+                  <option value="ACCESSIBLE_CAR">Accessible Car</option>
+                </select>
+                <select class="select-pill" id="uMapStatusFilter">
+                  <option value="ALL">All Statuses</option>
+                  <option value="AVAILABLE">Available</option>
+                  <option value="OCCUPIED">Occupied</option>
+                  <option value="RESERVED">Reserved</option>
+                  <option value="MINE">My Slot</option>
+                </select>
+                <button class="btn btn-outline btn-sm" id="uMapTopBtn">Top View</button>
+                <button class="btn btn-outline btn-sm" id="uMapPerspBtn">Perspective</button>
+                <button class="btn btn-outline btn-sm" id="uMapResetBtn">Reset</button>
+                <button class="btn btn-outline btn-sm" id="uMapFullBtn">Fullscreen</button>
+              </div>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-swatch avail"></span> Available</span>
+              <span class="legend-item"><span class="legend-swatch occ"></span> Occupied</span>
+              <span class="legend-item"><span class="legend-swatch res"></span> Reserved</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span> Your Slot</span>
+            </div>
+            <div class="map3d-shell" id="uMap3DContainer"></div>
+            <div id="uMapSlotInfo" class="result-banner" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- MY VEHICLES -->
+        <section class="page-view" id="page-vehicles">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">My Registered Vehicles</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Registration</th><th>Type</th><th>Nickname</th><th>Eligibility</th><th>Action</th></tr></thead>
+                  <tbody id="uVehiclesBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Add Vehicle</h3></div>
+              <form id="uAddVehicleForm" class="form-grid">
+                <div class="form-group full"><label>Registration Number *</label><input class="input mono" id="uVehReg" placeholder="KA01AB1234" style="text-transform:uppercase;" required /></div>
+                <div class="form-group full"><label>Vehicle Type *</label>
+                  <select class="input" id="uVehType">
+                    <option value="CAR">Standard Car</option>
+                    <option value="BIKE">Bike / Two-Wheeler</option>
+                    <option value="EV">Electric Vehicle</option>
+                    <option value="ACCESSIBLE_CAR">Accessible Car (requires staff verification)</option>
+                  </select>
+                </div>
+                <div class="form-group full"><label>Nickname (optional)</label><input class="input" id="uVehNick" placeholder="e.g., My Blue Sedan" /></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Save Vehicle</button></div>
+              </form>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+                Note: Accessible and Emergency priorities require verification by parking staff before activation.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- MY RESERVATIONS -->
+        <section class="page-view" id="page-reservations">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">My Reservations</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref ID</th><th>Vehicle</th><th>Slot</th><th>Category</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="uResBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVE PARKING & QUEUE -->
+        <section class="page-view" id="page-active">
+          <div class="card mb-18">
+            <div class="card-header"><h3 class="card-title">Active Parking Sessions</h3></div>
+            <div id="uActiveList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">My Waiting Queue Status</h3></div>
+            <div id="uQueueList"></div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="page-view" id="page-history">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">My Parking History</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Vehicle</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Duration</th><th>Amount</th></tr></thead>
+                <tbody id="uHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAYMENTS & RECEIPTS -->
+        <section class="page-view" id="page-receipts">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Digital Receipts & QR Verification</h3></div>
+            <div id="uReceiptsList"></div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="page-view" id="page-profile">
+          <div class="card" style="max-width:540px;">
+            <div class="card-header"><h3 class="card-title">My Profile</h3></div>
+            <form id="uProfileForm" class="form-grid" style="grid-template-columns:1fr;">
+              <div class="form-group"><label>Email</label><input class="input" id="uProfEmail" disabled /></div>
+              <div class="form-group"><label>Role</label><input class="input" id="uProfRole" disabled /></div>
+              <div class="form-group"><label>Full Name</label><input class="input" id="uProfName" required /></div>
+              <div class="form-group"><label>Phone Number</label><input class="input" id="uProfPhone" /></div>
+              <button type="submit" class="btn btn-primary">Update Profile</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Checkout & Simulated Payment Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Checkout & Simulated Payment</h3>
+        <button class="icon-btn" onclick="document.getElementById('checkoutModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="checkoutModalBody"></div>
+      <div class="modal-footer" id="checkoutModalFooter" style="flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Digital Payment Receipt</h3>
+        <button class="icon-btn" onclick="document.getElementById('receiptModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('receiptModal').classList.remove('open')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/map3d.js"></script>
+  <script src="/js/receipt.js"></script>
+  <script src="/js/user.js"></script>
+</body>
+</html>

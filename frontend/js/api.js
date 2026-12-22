@@ -1,21 +1,32 @@
 /* Thin REST API client communicating solely with the C++17 backend.
- * Zero core data structures or allocation algorithms are implemented in JS.
+ * Park-Smart 2.0: Attaches CSRF token on mutating requests & handles RBAC redirects.
  */
 const API = (() => {
   const BASE = "";
 
+  function getCsrf() {
+    return sessionStorage.getItem("ps_csrf") || "";
+  }
+
   async function request(path, options = {}) {
-    const config = {
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options,
-    };
+    const method = (options.method || "GET").toUpperCase();
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (method !== "GET" && getCsrf()) {
+      headers["X-CSRF-Token"] = getCsrf();
+    }
+
     let response;
     try {
-      response = await fetch(BASE + path, config);
+      response = await fetch(BASE + path, { ...options, method, headers });
     } catch (err) {
-      const error = new Error("Cannot reach C++ backend server. Make sure smart_parking_server.exe is running.");
+      const error = new Error("Cannot reach C++ backend server.");
       error.network = true;
       throw error;
+    }
+
+    if (response.status === 401) {
+      window.location.href = "/login";
+      throw new Error("Session expired. Redirecting to login...");
     }
 
     const contentType = response.headers.get("content-type") || "";
@@ -34,12 +45,16 @@ const API = (() => {
   }
 
   return {
+    getMe: () => request("/api/auth/me"),
+    logout: () => request("/api/auth/logout", { method: "POST" }),
+
     getDashboard: () => request("/api/dashboard"),
     getSlots: () => request("/api/slots"),
     getConfig: () => request("/api/config"),
 
     vehicleEntry: (payload) => request("/api/vehicles/entry", { method: "POST", body: JSON.stringify(payload) }),
-    vehicleExit: (registrationNumber) => request("/api/vehicles/exit", { method: "POST", body: JSON.stringify({ registrationNumber }) }),
+    vehicleExit: (registrationNumber, reason = "Staff-processed exit") => request("/api/vehicles/exit", { method: "POST", body: JSON.stringify({ registrationNumber, reason }) }),
+    exitOverride: (registrationNumber, reason) => request("/api/admin/exit-override", { method: "POST", body: JSON.stringify({ registrationNumber, reason }) }),
     searchVehicle: (registration) => request(`/api/vehicles/search?registration=${encodeURIComponent(registration)}`),
 
     getQueue: () => request("/api/queue"),
@@ -72,6 +87,13 @@ const API = (() => {
     getQueueVisualizer: () => request("/api/structures/queue"),
     getHeapVisualizer: () => request("/api/structures/heap"),
     getOperations: () => request("/api/structures/operations"),
+
+    // Admin 2.0 extensions
+    getAdminUsers: (search = "") => request(`/api/admin/users?search=${encodeURIComponent(search)}`),
+    setUserStatus: (userId, active, reason) => request(`/api/admin/users/${encodeURIComponent(userId)}/status`, { method: "POST", body: JSON.stringify({ active, reason }) }),
+    verifyVehicleEligibility: (payload) => request("/api/admin/vehicles/verify", { method: "POST", body: JSON.stringify(payload) }),
+    getAdminPayments: (status = "ALL", search = "") => request(`/api/admin/payments?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`),
+    getAuditLog: () => request("/api/admin/audit"),
 
     switchConfig: (config) => request("/api/demo/switch-config", { method: "POST", body: JSON.stringify({ config }) }),
     populateDemo: () => request("/api/demo/populate", { method: "POST" }),

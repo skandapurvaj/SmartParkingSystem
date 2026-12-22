@@ -1320,6 +1320,256 @@ public:
         std::lock_guard<std::mutex> lock(mtx_);
         return vehicleTable_.size();
     }
+
+    // ------------------------------------------------------------------------
+    // Park-Smart 2.0 Privacy-Safe Public & User-Scoped Methods
+    // ------------------------------------------------------------------------
+    json getPublicAvailability() {
+        std::lock_guard<std::mutex> lock(mtx_);
+        sweepExpiredUnlocked(nowEpochSeconds());
+        int total = static_cast<int>(slots_.size());
+        int occupied = 0, reserved = 0, available = 0;
+        std::map<std::string, json> byCat;
+        for (const auto& s : slots_) {
+            std::string key = slotCategoryToString(s.category);
+            if (!byCat.count(key)) {
+                byCat[key] = {{"category", key}, {"label", slotCategoryLabel(s.category)}, {"total", 0}, {"available", 0}, {"occupied", 0}, {"reserved", 0}};
+            }
+            byCat[key]["total"] = byCat[key]["total"].get<int>() + 1;
+            if (s.occupied) { ++occupied; byCat[key]["occupied"] = byCat[key]["occupied"].get<int>() + 1; }
+            else if (s.reserved) { ++reserved; byCat[key]["reserved"] = byCat[key]["reserved"].get<int>() + 1; }
+            else { ++available; byCat[key]["available"] = byCat[key]["available"].get<int>() + 1; }
+        }
+        json categories = json::array();
+        for (const auto& kv : byCat) categories.push_back(kv.second);
+
+        // Anonymous slot geometry only (NO vehicle registration numbers!)
+        json anonSlots = json::array();
+        for (const auto& s : slots_) {
+            anonSlots.push_back({
+                {"id", s.id},
+                {"category", slotCategoryToString(s.category)},
+                {"status", s.statusString()},
+                {"zone", s.zone},
+                {"row", s.row},
+                {"col", s.col},
+                {"distanceFromEntrance", s.distanceFromEntrance}
+            });
+        }
+        return {
+            {"lotName", lotName_},
+            {"activeConfig", activeConfigKey_},
+            {"totalSlots", total},
+            {"availableSlots", available},
+            {"occupiedSlots", occupied},
+            {"reservedSlots", reserved},
+            {"occupancyPercent", total == 0 ? 0.0 : (100.0 * occupied / total)},
+            {"categories", categories},
+            {"slots", anonSlots}
+        };
+    }
+
+    json getPublicPricing() const {
+        std::lock_guard<std::mutex> lock(mtx_);
+        return billingSystem_.toJson();
+    }
+
+    // Privacy-filtered slot map for USER role: exposes ONLY owned vehicle registration numbers!
+    json getSlotsForUser(const std::vector<std::string>& ownedRegs) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        sweepExpiredUnlocked(nowEpochSeconds());
+        auto isOwned = [&ownedRegs](const std::string& reg) {
+            if (reg.empty()) return false;
+            std::string n = normalizeRegistration(reg);
+            for (const auto& r : ownedRegs) {
+                if (normalizeRegistration(r) == n) return true;
+            }
+            return false;
+        };
+
+        json arr = json::array();
+        for (const auto& s : slots_) {
+            bool mineOcc = s.occupied && isOwned(s.assignedVehicle);
+            bool mineRes = s.reserved && isOwned(s.reservedForVehicle);
+            json sj{
+                {"id", s.id},
+                {"category", slotCategoryToString(s.category)},
+                {"categoryLabel", slotCategoryLabel(s.category)},
+                {"distanceFromEntrance", s.distanceFromEntrance},
+                {"occupied", s.occupied},
+                {"reserved", s.reserved},
+                {"status", s.statusString()},
+                {"isMine", mineOcc || mineRes},
+                {"hourlyRate", billingSystem_.getHourlyRate(
+                    s.category == SlotCategory::BIKE ? VehicleType::BIKE :
+                    s.category == SlotCategory::EV_CHARGING ? VehicleType::EV :
+                    s.category == SlotCategory::ACCESSIBLE_CAR ? VehicleType::ACCESSIBLE_CAR : VehicleType::CAR)},
+                {"zone", s.zone},
+                {"row", s.row},
+                {"col", s.col}
+            };
+            if (mineOcc) {
+                sj["assignedVehicle"] = s.assignedVehicle;
+                const Vehicle* v = vehicleTable_.search(s.assignedVehicle);
+                if (v) sj["vehicle"] = v->toJson();
+            }
+            if (mineRes) {
+                sj["reservedForVehicle"] = s.reservedForVehicle;
+                sj["reservationId"] = s.reservationId;
+            }
+            arr.push_back(sj);
+        }
+        return {
+            {"lotName", lotName_},
+            {"activeConfig", activeConfigKey_},
+            {"totalSlots", slots_.size()},
+            {"slots", arr}
+        };
+    }
+
+    json getActiveVehiclesForUser(const std::vector<std::string>& ownedRegs) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        int64_t now = nowEpochSeconds();
+        sweepExpiredUnlocked(now);
+        json parked = json::array();
+        for (const auto& rawReg : ownedRegs) {
+            const Vehicle* v = vehicleTable_.search(rawReg);
+            if (!v || v->status != VehicleStatus::PARKED) continue;
+            json j = v->toJson();
+            int64_t dur = now > v->entryTime ? (now - v->entryTime) : 0;
+            int hrs = billingSystem_.computeBilledHours(dur);
+            double rate = billingSystem_.getHourlyRate(v->type);
+            j["currentDurationSeconds"] = dur;
+            j["currentWaitSeconds"] = (v->entryTime > v->arrivalTime && v->arrivalTime > 0) ? (v->entryTime - v->arrivalTime) : 0;
+            j["billedHoursEstimate"] = hrs;
+            j["hourlyRate"] = rate;
+            j["estimatedCharges"] = hrs * rate;
+            parked.push_back(j);
+        }
+        return {{"count", parked.size()}, {"active", parked}};
+    }
+
+    json getQueueStatusForUser(const std::vector<std::string>& ownedRegs) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        int64_t now = nowEpochSeconds();
+        sweepExpiredUnlocked(now);
+
+        // Compute average historical wait time (labelled clearly as an estimate)
+        double sumWait = 0.0;
+        int waitCount = 0;
+        for (const auto& r : history_) {
+            if (r.waitSeconds > 0) { sumWait += static_cast<double>(r.waitSeconds); ++waitCount; }
+        }
+        double avgWaitSec = waitCount > 0 ? (sumWait / waitCount) : 300.0;
+
+        json items = json::array();
+        for (const auto& rawReg : ownedRegs) {
+            const Vehicle* v = vehicleTable_.search(rawReg);
+            if (!v || v->status != VehicleStatus::WAITING) continue;
+            int idx = catIndex(v->targetSlotCategory());
+            int pos = (v->priority == PriorityCategory::REGULAR)
+                ? waitingQueues_[idx].findPosition(v->registrationNumber)
+                : priorityQueues_[idx].findLogicalPosition(v->registrationNumber);
+            if (pos < 0) pos = 1;
+            int64_t waited = now > v->arrivalTime ? (now - v->arrivalTime) : 0;
+            items.push_back({
+                {"registrationNumber", v->registrationNumber},
+                {"vehicleType", vehicleTypeToString(v->type)},
+                {"slotCategory", slotCategoryToString(v->targetSlotCategory())},
+                {"queueType", v->priority == PriorityCategory::REGULAR ? "FIFO_QUEUE" : "PRIORITY_HEAP"},
+                {"priorityLabel", priorityLabel(v->priority)},
+                {"position", pos},
+                {"waitingSeconds", waited},
+                {"estimatedWaitSeconds", static_cast<int64_t>(avgWaitSec * pos)},
+                {"estimateNote", waitCount > 0 ? "Based on historical average wait time" : "Default academic estimate (no historical waits yet)"}
+            });
+        }
+        return {{"count", items.size()}, {"waiting", items}};
+    }
+
+    json getReservationsForUser(const std::vector<std::string>& ownedRegs) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        sweepExpiredUnlocked(nowEpochSeconds());
+        auto isOwned = [&ownedRegs](const std::string& reg) {
+            std::string n = normalizeRegistration(reg);
+            for (const auto& r : ownedRegs) {
+                if (normalizeRegistration(r) == n) return true;
+            }
+            return false;
+        };
+        json arr = json::array();
+        const auto& all = reservationManager_.all();
+        for (auto it = all.rbegin(); it != all.rend(); ++it) {
+            if (isOwned(it->registrationNumber)) {
+                arr.push_back(it->toJson());
+            }
+        }
+        return {{"count", arr.size()}, {"reservations", arr}};
+    }
+
+    json getHistoryForUser(const std::vector<std::string>& ownedRegs, const std::string& sortBy = "entryTime", bool asc = false) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        auto isOwned = [&ownedRegs](const std::string& reg) {
+            std::string n = normalizeRegistration(reg);
+            for (const auto& r : ownedRegs) {
+                if (normalizeRegistration(r) == n) return true;
+            }
+            return false;
+        };
+        std::vector<ParkingRecord> mine;
+        for (const auto& r : history_) {
+            if (isOwned(r.registrationNumber)) mine.push_back(r);
+        }
+        OperationTrace st;
+        HeapSort::sort(mine, sortBy, asc, &st);
+        json arr = json::array();
+        for (const auto& r : mine) arr.push_back(r.toJson());
+        return {{"count", arr.size()}, {"records", arr}};
+    }
+
+    // Returns authoritative server-side checkout calculation for an owned parked vehicle
+    json getCheckoutBasis(const std::string& rawReg, int64_t nowOverride = 0) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        int64_t now = nowOverride > 0 ? nowOverride : nowEpochSeconds();
+        std::string reg = normalizeRegistration(rawReg);
+        const Vehicle* v = vehicleTable_.search(reg);
+        if (!v) return {{"ok", false}, {"code", 404}, {"error", "Vehicle " + reg + " not found."}};
+        if (v->status != VehicleStatus::PARKED) {
+            return {{"ok", false}, {"code", 400}, {"error", "Vehicle " + reg + " is not currently parked."}};
+        }
+        std::string slotCat = slotCategoryToString(v->targetSlotCategory());
+        for (const auto& s : slots_) {
+            if (s.id == v->parkingSlotId) {
+                slotCat = slotCategoryToString(s.category);
+                break;
+            }
+        }
+        int64_t entry = v->entryTime > 0 ? v->entryTime : now;
+        int64_t dur = now > entry ? (now - entry) : 0;
+        int64_t waitSec = (entry > v->arrivalTime && v->arrivalTime > 0) ? (entry - v->arrivalTime) : 0;
+        int hrs = billingSystem_.computeBilledHours(dur);
+        double rate = billingSystem_.getHourlyRate(v->type);
+        return {
+            {"ok", true},
+            {"registrationNumber", v->registrationNumber},
+            {"slotId", v->parkingSlotId},
+            {"slotCategory", slotCat},
+            {"vehicleType", vehicleTypeToString(v->type)},
+            {"entryTime", entry},
+            {"waitSeconds", waitSec},
+            {"durationSeconds", dur},
+            {"billedHours", hrs},
+            {"hourlyRate", rate},
+            {"totalAmount", hrs * rate},
+            {"now", now}
+        };
+    }
+
+    std::string findReservationOwnerReg(const std::string& resId) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        Reservation* r = reservationManager_.findById(resId);
+        return r ? r->registrationNumber : "";
+    }
 };
 
 } // namespace sps
