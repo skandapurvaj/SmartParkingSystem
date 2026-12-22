@@ -101,6 +101,17 @@ ctest --test-dir build --output-on-failure
 
 ---
 
+## Deploying the Full App
+
+The C++ server serves both the frontend and REST API, so GitHub Pages alone cannot host the full application. To deploy it on Render:
+
+1. Push the `Dockerfile` at the repository root to GitHub.
+2. In Render, create a **Web Service** and connect this repository. Select **Docker** as the runtime.
+3. Deploy the service. Render provides a public HTTPS URL when the deployment succeeds.
+4. Add the resulting URL to this README as the live demo link.
+
+The container listens on Render's `PORT` and binds to `0.0.0.0`. File-based parking history and state are stored in the container; configure persistent storage on the hosting provider if that data must survive restarts or redeployments.
+
 ## Live 6-Slot Viva Demonstration Walkthrough
 
 1. Open `http://127.0.0.1:8080`.

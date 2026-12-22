@@ -1,0 +1,5 @@
+.git
+.gitignore
+build/
+data/history.json
+data/parking_state.json
