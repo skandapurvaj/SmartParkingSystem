@@ -269,6 +269,25 @@ inline void registerApiRoutes(httplib::Server& svr,
         }
     });
 
+    svr.Put(R"(/api/user/vehicles/([A-Za-z0-9\-_]+))", [&auth](const httplib::Request& req, httplib::Response& res) {
+        auto sess = requireAuth(req, res, auth, true);
+        if (!sess.has_value()) return;
+        try {
+            json body = json::parse(req.body);
+            std::string vehId = req.matches[1];
+            json result = auth.editVehicle(
+                sess->userId,
+                vehId,
+                body.value("nickname", ""),
+                body.value("vehicleType", ""),
+                body.value("accessibleRequested", false)
+            );
+            sendJson(res, result.value("code", 200), result);
+        } catch (const std::exception& e) {
+            sendJson(res, 400, {{"ok", false}, {"error", e.what()}});
+        }
+    });
+
     svr.Delete(R"(/api/user/vehicles/([A-Za-z0-9\-_]+))", [&auth](const httplib::Request& req, httplib::Response& res) {
         auto sess = requireAuth(req, res, auth, true);
         if (!sess.has_value()) return;

@@ -63,15 +63,26 @@
     });
 
     body.querySelectorAll("[data-verify-reg]").forEach(btn => {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         const reg = btn.dataset.verifyReg;
-        const acc = confirm(`Verify ACCESSIBLE eligibility for ${reg}? (OK = Yes, Cancel = No)`);
-        const em = confirm(`Verify EMERGENCY authority for ${reg}? (OK = Yes, Cancel = No)`);
-        try {
-          await API.verifyVehicleEligibility({ registrationNumber: reg, accessibleVerified: acc, emergencyVerified: em, reason: "Verified in Admin console" });
-          showMsg(`Updated eligibility for ${reg}.`, "success");
-          await loadAdminUsers();
-        } catch (e) { showMsg(e.message, "error"); }
+        document.getElementById("verifyModalTitle").textContent = `Verify Eligibility — ${reg}`;
+        document.getElementById("verifyAccChk").checked = btn.dataset.acc === "true";
+        document.getElementById("verifyEmChk").checked = btn.dataset.em === "true";
+        document.getElementById("verifyReasonInp").value = "";
+        document.getElementById("verifyModal").classList.add("open");
+        document.getElementById("verifySaveBtn").onclick = async () => {
+          try {
+            await API.verifyVehicleEligibility({
+              registrationNumber: reg,
+              accessibleVerified: document.getElementById("verifyAccChk").checked,
+              emergencyVerified: document.getElementById("verifyEmChk").checked,
+              reason: document.getElementById("verifyReasonInp").value.trim() || "Verified in Admin console",
+            });
+            document.getElementById("verifyModal").classList.remove("open");
+            showMsg(`Updated eligibility for ${reg}.`, "success");
+            await loadAdminUsers();
+          } catch (e) { showMsg(e.message, "error"); }
+        };
       });
     });
   }
@@ -129,6 +140,8 @@
     is3DActive = !is3DActive;
     box2d.style.display = is3DActive ? "none" : "block";
     box3d.style.display = is3DActive ? "block" : "none";
+    const tb = document.getElementById("adminMap3DToolbar");
+    if (tb) tb.style.display = is3DActive ? "flex" : "none";
     btn.textContent = is3DActive ? "Switch to 2D Map" : "Switch to 3D Map";
 
     if (is3DActive) {
@@ -166,8 +179,43 @@
     });
 
     document.getElementById("adminMapModeBtn")?.addEventListener("click", toggleAdmin3DMap);
+    document.getElementById("adm3DTopBtn")?.addEventListener("click", () => adminMap3D?.setView("top"));
+    document.getElementById("adm3DPerspBtn")?.addEventListener("click", () => adminMap3D?.setView("perspective"));
+    document.getElementById("adm3DResetBtn")?.addEventListener("click", () => adminMap3D?.setView("reset"));
+    document.getElementById("adm3DFullBtn")?.addEventListener("click", () => adminMap3D?.toggleFullscreen());
     document.getElementById("admUserSearchBtn")?.addEventListener("click", loadAdminUsers);
     document.getElementById("admPayApplyBtn")?.addEventListener("click", loadAdminPayments);
+
+    document.getElementById("admQrVerifyBtn")?.addEventListener("click", async () => {
+      const ref = (document.getElementById("admQrInput")?.value || "").trim();
+      const out = document.getElementById("admQrResult");
+      if (!ref) { out.innerHTML = ""; return; }
+      try {
+        const res = await fetch(`/api/receipts/verify/${encodeURIComponent(ref)}`);
+        const data = await res.json();
+        if (!res.ok || !data.verified) {
+          out.innerHTML = `<div class="result-banner danger"><strong>✕ Invalid Receipt:</strong> ${esc(data.error || "Not found.")}</div>`;
+          return;
+        }
+        out.innerHTML = `<div class="result-banner success"><strong>✓ Verified Authentic Receipt</strong> — ${esc(data.receiptId)} · ${esc(data.transactionRef)} · <span class="mono">${esc(data.registrationNumber)}</span> (${esc(data.slotId)}) · Paid <strong>₹${Number(data.totalCharges).toFixed(2)}</strong> via ${esc(data.paymentMethod)}</div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="result-banner danger">${esc(e.message)}</div>`;
+      }
+    });
+
+    document.getElementById("admOverrideForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const reg = document.getElementById("admOverrideReg").value.trim();
+      const reason = document.getElementById("admOverrideReason").value.trim();
+      try {
+        const res = await API.exitOverride(reg, reason);
+        showMsg(`Override completed: released ${res.releasedSlot}.`, "warning");
+        document.getElementById("admOverrideForm").reset();
+        await loadAuditLog();
+      } catch (err) {
+        showMsg(err.message, "error");
+      }
+    });
 
     // Activate new admin extension pages cleanly alongside existing app.js pages
     document.querySelectorAll("[data-ext-page]").forEach(btn => {

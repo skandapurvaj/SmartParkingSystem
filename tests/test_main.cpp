@@ -486,6 +486,24 @@ int main() {
         cleanupDir(dir);
     });
 
+    // 20. Edit vehicle updates nickname and resets verification flags on type change
+    runTest("User vehicle edit resets verification flags when vehicle type changes", []() {
+        std::string dir = makeTempDataDir("editveh");
+        sps::AuthManager auth(dir);
+        auto r = auth.registerUser("Dev", "dev@example.com", "", "Pass1234", "Pass1234");
+        std::string uid = r["user"]["id"].get<std::string>();
+        auto v = auth.addVehicle(uid, "KA03ED1234", "CAR", "Old Name", false);
+        std::string vid = v["vehicle"]["id"].get<std::string>();
+
+        auto edited = auth.editVehicle(uid, vid, "Daily EV", "EV", false);
+        check(edited["ok"].get<bool>(), "edit succeeds");
+        check(edited["vehicle"]["nickname"] == "Daily EV", "nickname updated");
+        check(edited["vehicle"]["vehicleType"] == "EV", "type updated");
+        check(edited["vehicle"]["accessibleVerified"] == false, "verification stays false");
+        check(edited["vehicle"]["emergencyVerified"] == false, "emergency stays false");
+        cleanupDir(dir);
+    });
+
     std::cout << "--------------------------------------------------------\n";
     std::cout << "Tests Passed: " << g_passed << " | Tests Failed: " << g_failed << "\n";
     std::cout << "========================================================\n";

@@ -126,17 +126,23 @@
 
   async function loadFindParking(dash) {
     const sel = document.getElementById("uFindVehicle");
+    const prevVal = sel.value;
     const vehs = currentUser.vehicles || [];
     if (!vehs.length) {
       sel.innerHTML = `<option value="">— No vehicles added yet —</option>`;
     } else {
-      sel.innerHTML = vehs.map(v => `<option value="${esc(v.registrationNumber)}">${esc(v.registrationNumber)} (${esc(v.vehicleType)})</option>`).join("");
+      sel.innerHTML = vehs.map(v => `<option value="${esc(v.registrationNumber)}" data-vtype="${esc(v.vehicleType)}">${esc(v.registrationNumber)} (${esc(v.vehicleType)})</option>`).join("");
+      if (prevVal && vehs.some(v => v.registrationNumber === prevVal)) sel.value = prevVal;
     }
+    const chosenVeh = vehs.find(v => v.registrationNumber === sel.value);
+    const catMap = { CAR: "STANDARD_CAR", BIKE: "BIKE", EV: "EV_CHARGING", ACCESSIBLE_CAR: "ACCESSIBLE_CAR" };
+    const neededCat = chosenVeh ? catMap[chosenVeh.vehicleType] : null;
+
     const slotsRes = await api("/api/user/slots");
-    const availSlots = (slotsRes.slots || []).filter(s => !s.occupied && !s.reserved);
+    const availSlots = (slotsRes.slots || []).filter(s => !s.occupied && !s.reserved && (!neededCat || s.category === neededCat));
     const body = document.getElementById("uCompatSlotsBody");
     if (!availSlots.length) {
-      body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Lot is currently full. Click "Check In / Park Now" to join the waiting queue!</td></tr>`;
+      body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No compatible slots currently free${neededCat ? " for " + esc(neededCat) : ""}. Click "Check In / Park Now" to join the waiting queue!</td></tr>`;
       return;
     }
     body.innerHTML = availSlots.slice(0, 20).map(s => `
@@ -209,9 +215,26 @@
           ${v.accessibleVerified ? `<span class="badge badge-purple">Accessible Verified</span>` : (v.accessibleRequested ? `<span class="badge badge-amber">Pending Staff Verify</span>` : `<span class="badge badge-muted">Standard</span>`)}
           ${v.emergencyVerified ? `<span class="badge badge-red">Emergency Verified</span>` : ""}
         </td>
-        <td><button class="btn btn-soft-danger btn-sm" data-del-veh="${esc(v.id)}">Remove</button></td>
+        <td style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" data-edit-veh="${esc(v.id)}" data-nick="${esc(v.nickname || "")}" data-vtype="${esc(v.vehicleType)}">Edit</button>
+          <button class="btn btn-soft-danger btn-sm" data-del-veh="${esc(v.id)}">Remove</button>
+        </td>
       </tr>
     `).join("");
+    body.querySelectorAll("[data-edit-veh]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const nick = prompt("Update vehicle nickname:", btn.dataset.nick || "");
+        if (nick === null) return;
+        try {
+          const r = await api(`/api/user/vehicles/${btn.dataset.editVeh}`, {
+            method: "PUT",
+            body: JSON.stringify({ nickname: nick.trim(), vehicleType: btn.dataset.vtype }),
+          });
+          toast(r.message, "success");
+          await refreshPage();
+        } catch (e) { toast(e.message, "error"); }
+      });
+    });
     body.querySelectorAll("[data-del-veh]").forEach(btn => {
       btn.addEventListener("click", async () => {
         try {
@@ -368,7 +391,9 @@
   }
 
   async function loadHistory() {
-    const data = await api("/api/user/history");
+    const sortBy = document.getElementById("uHistSortBy")?.value || "entryTime";
+    const order = document.getElementById("uHistOrder")?.value || "desc";
+    const data = await api(`/api/user/history?sortBy=${encodeURIComponent(sortBy)}&order=${encodeURIComponent(order)}`);
     const body = document.getElementById("uHistoryBody");
     const recs = data.records || [];
     if (!recs.length) {
@@ -445,6 +470,9 @@
       window.location.href = "/login";
     });
     document.getElementById("uReserveBtn").addEventListener("click", () => reserveSelected(""));
+    document.getElementById("uFindVehicle").addEventListener("change", () => refreshPage());
+    document.getElementById("uHistSortBy")?.addEventListener("change", () => loadHistory());
+    document.getElementById("uHistOrder")?.addEventListener("change", () => loadHistory());
     document.getElementById("uParkNowBtn").addEventListener("click", async () => {
       const reg = document.getElementById("uFindVehicle").value;
       if (!reg) { toast("Please add a vehicle first.", "warning"); return; }

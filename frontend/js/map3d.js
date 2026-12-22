@@ -294,6 +294,36 @@ const ParkMap3D = (() => {
       gateLbl.scale.set(4.5, 1.1, 1);
       staticGroup.add(gateLbl);
 
+      // Dashed drive-aisle lane markings between rows
+      const dashMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
+      for (let r = 0; r < maxRow; r++) {
+        const laneZ = ((r + 0.5) - maxRow / 2) * cellD;
+        for (let dx = -lotW / 2 + 2; dx < lotW / 2 - 2; dx += 3.2) {
+          const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), dashMat);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(dx, 0.02, laneZ);
+          staticGroup.add(dash);
+        }
+      }
+
+      // Corner LED parking lamp posts
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.35 });
+      const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+      [
+        [-lotW / 2 + 0.8, -lotD / 2 + 0.8],
+        [lotW / 2 - 0.8, -lotD / 2 + 0.8],
+        [-lotW / 2 + 0.8, lotD / 2 - 0.8],
+        [lotW / 2 - 0.8, lotD / 2 - 0.8],
+      ].forEach(([lx, lz]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 5.2, 8), poleMat);
+        pole.position.set(lx, 2.6, lz);
+        pole.castShadow = true;
+        staticGroup.add(pole);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), lampGlowMat);
+        lamp.position.set(lx, 5.25, lz);
+        staticGroup.add(lamp);
+      });
+
       // Draw each real backend slot
       const visibleIds = new Set(applyFilters(slots, filters).map((x) => x.id));
       slots.forEach((s) => {
@@ -372,6 +402,14 @@ const ParkMap3D = (() => {
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
 
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(pickables, false);
+      renderer.domElement.style.cursor = hits.length ? "pointer" : "grab";
+    });
     renderer.domElement.addEventListener("pointerdown", (e) => {
       pointerDownPos = { x: e.clientX, y: e.clientY };
     });

@@ -103,3 +103,31 @@ Every bucket chain, `FRONT`/`REAR` node pointer, heap array element, SVG tree ed
 - FIFO Queue: **O(n)**
 - Binary Min-Heap / Priority Queue: **O(n)**
 - Heap Sort: **O(1)** auxiliary space (in-place)
+
+---
+
+### Park-Smart 2.0 Security, 3D & Payments Viva Questions
+
+### 31. Why did you choose Argon2id for password hashing instead of SHA-256 or MD5?
+SHA-256/MD5 are fast general-purpose hashes vulnerable to GPU brute-force attacks. **Argon2id** (from the vendored official `phc-winner-argon2` reference C library) is memory-hard (19 MiB per hash), salted with OS CSPRNG randomness, and resistant to both GPU cracking and side-channel attacks.
+
+### 32. How do you prevent users from registering as Administrators or accessing admin APIs?
+Public `/api/auth/register` **hardcodes** `UserRole::USER` and ignores any client-supplied role. Every admin endpoint runs `requireAdmin()` server-side, verifying the HttpOnly session token and role—returning `401` (unauthenticated) or `403` (wrong role) and writing a `ROLE_DENIED` audit log entry.
+
+### 33. How does CSRF protection work in Park-Smart 2.0?
+Login issues a random `ps_session` **HttpOnly; SameSite=Lax** cookie *and* a separate `csrfToken` stored in browser `sessionStorage`. Every mutating cookie-authenticated request (`POST`/`PUT`/`DELETE`) must echo `X-CSRF-Token`, which the backend compares against the session's stored token.
+
+### 34. How do you prevent brute-force login attacks?
+`AuthManager` tracks failed login attempts by both normalized email and client IP address. After **5 failed attempts** within 5 minutes, subsequent attempts return **HTTP 429 Too Many Requests** until the lockout expires.
+
+### 35. What happens if a simulated payment fails or is cancelled?
+The quote stays active (`PENDING`), the vehicle remains **PARKED**, the slot is **not** released, and the failure/cancellation is recorded in `payments.json` and `audit_log.json`. The customer can safely retry checkout.
+
+### 36. How do you prevent double payment or trusting tampered frontend prices?
+Checkout quotes are computed strictly on the C++ backend (`PaymentManager::createQuote`). When payment is submitted, the backend uses the quote's authoritative `totalAmount` (ignoring any client price) and marks the quote `COMPLETED` on the first success so duplicate submissions return **HTTP 409**.
+
+### 37. What data is encoded inside the receipt QR code?
+Only an opaque random verification reference (`PSQR-...`) linked to `/api/receipts/verify/{qrRef}`. No passwords, emails, phone numbers, or payment credentials are encoded inside the QR code.
+
+### 38. How does the Three.js 3D parking map stay synchronized with the C++ backend and respect privacy?
+It polls `/api/user/slots` (for customers) or `/api/slots` (for admins) and renders meshes directly from the backend slot array. Customer API responses omit other drivers' registration numbers; if WebGL is unavailable, `ParkMap3D` automatically falls back to a clickable 2D grid.

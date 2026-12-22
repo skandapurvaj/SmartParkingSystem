@@ -519,6 +519,12 @@
             </div>
 
             <div class="lot-canvas" id="parkingMapContainer"></div>
+            <div id="adminMap3DToolbar" style="display:none;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="adm3DTopBtn">Top View</button>
+              <button class="btn btn-outline btn-sm" id="adm3DPerspBtn">Perspective</button>
+              <button class="btn btn-outline btn-sm" id="adm3DResetBtn">Reset Camera</button>
+              <button class="btn btn-outline btn-sm" id="adm3DFullBtn">Fullscreen</button>
+            </div>
             <div id="adminMap3DContainer" style="display:none;width:100%;height:480px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0b1220;"></div>
           </div>
         </section>
@@ -958,6 +964,34 @@
               </table>
             </div>
           </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Verify Digital Receipt QR Reference</h3>
+                <p class="card-subtitle">Validate an opaque <span class="mono">PSQR-...</span> reference against the C++ backend</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input class="input mono" id="admQrInput" placeholder="PSQR-..." style="width:240px;" />
+                <button class="btn btn-primary btn-sm" id="admQrVerifyBtn">Verify Receipt</button>
+              </div>
+            </div>
+            <div id="admQrResult"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Staff-Authorized Exit Override</h3>
+                <p class="card-subtitle">Releases a parked slot with mandatory documented reason recorded in the Audit Log</p>
+              </div>
+            </div>
+            <form id="admOverrideForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input class="input mono" id="admOverrideReg" placeholder="Parked Reg (e.g., KA01AB1234)" style="width:210px;text-transform:uppercase;" required />
+              <input class="input" id="admOverrideReason" placeholder="Mandatory documented reason (min 5 chars)" style="flex:1;min-width:240px;" required />
+              <button type="submit" class="btn btn-danger btn-sm">Execute Override Exit</button>
+            </form>
+          </div>
         </section>
 
         <!-- ================= ADMIN 2.0: AUDIT LOG ================= -->
@@ -1019,6 +1053,34 @@
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
         <button class="btn btn-danger" id="confirmModalOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VERIFY ELIGIBILITY MODAL ==================== -->
+  <div class="modal-backdrop" id="verifyModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="verifyModalTitle">Verify Vehicle Eligibility</h3>
+        <button class="icon-btn" onclick="closeModal('verifyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="checkbox-row mb-16">
+          <input type="checkbox" id="verifyAccChk" />
+          <span>Verified Accessible Parking Permit</span>
+        </label>
+        <label class="checkbox-row mb-16">
+          <input type="checkbox" id="verifyEmChk" />
+          <span>Verified Emergency Authority</span>
+        </label>
+        <div class="form-group">
+          <label for="verifyReasonInp">Staff Verification Note</label>
+          <input class="input" id="verifyReasonInp" placeholder="e.g., Permit #ACC-402 checked at gate" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('verifyModal')">Cancel</button>
+        <button class="btn btn-primary" id="verifySaveBtn">Save Verification</button>
       </div>
     </div>
   </div>

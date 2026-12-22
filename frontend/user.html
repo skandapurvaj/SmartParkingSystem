@@ -223,7 +223,23 @@
         <!-- HISTORY -->
         <section class="page-view" id="page-history">
           <div class="card">
-            <div class="card-header"><h3 class="card-title">My Parking History</h3></div>
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">My Parking History</h3>
+                <p class="card-subtitle">Sorted via C++ Heap Sort O(n log n)</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select class="select-pill" id="uHistSortBy">
+                  <option value="entryTime">Sort: Entry Time</option>
+                  <option value="duration">Sort: Duration</option>
+                  <option value="charges">Sort: Charges</option>
+                </select>
+                <select class="select-pill" id="uHistOrder">
+                  <option value="desc">Descending</option>
+                  <option value="asc">Ascending</option>
+                </select>
+              </div>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Vehicle</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Duration</th><th>Amount</th></tr></thead>

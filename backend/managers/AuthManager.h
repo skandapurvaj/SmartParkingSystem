@@ -572,6 +572,39 @@ public:
         return {{"ok", true}, {"code", 201}, {"message", "Vehicle added successfully."}, {"vehicle", rv.toJson()}};
     }
 
+    json editVehicle(const std::string& userId,
+                     const std::string& vehicleId,
+                     const std::string& nickname,
+                     const std::string& typeStr,
+                     bool requestAccessible) {
+        std::lock_guard<std::mutex> lock(mtx_);
+        User* u = findUserByIdUnlocked(userId);
+        if (!u) return {{"ok", false}, {"code", 404}, {"error", "User not found."}};
+        for (auto& v : u->vehicles) {
+            if (v.id == vehicleId) {
+                if (!typeStr.empty()) {
+                    try {
+                        VehicleType newType = stringToVehicleType(typeStr);
+                        if (newType != v.type) {
+                            v.type = newType;
+                            // Reset admin verification flags whenever type changes
+                            v.accessibleVerified = false;
+                            v.emergencyVerified = false;
+                        }
+                    } catch (const std::exception& e) {
+                        return {{"ok", false}, {"code", 400}, {"error", e.what()}};
+                    }
+                }
+                v.nickname = sanitizeText(nickname, 40);
+                v.accessibleRequested = (v.type == VehicleType::ACCESSIBLE_CAR) || requestAccessible;
+                saveUsersUnlocked();
+                appendAuditUnlocked(u->id, u->email, roleToString(u->role), "VEHICLE_EDIT", v.registrationNumber);
+                return {{"ok", true}, {"code", 200}, {"message", "Vehicle updated."}, {"vehicle", v.toJson()}};
+            }
+        }
+        return {{"ok", false}, {"code", 404}, {"error", "Vehicle not found in your account."}};
+    }
+
     json removeVehicle(const std::string& userId, const std::string& vehicleId) {
         std::lock_guard<std::mutex> lock(mtx_);
         User* u = findUserByIdUnlocked(userId);
