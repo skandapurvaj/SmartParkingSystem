@@ -108,7 +108,7 @@ The C++ server serves both the frontend and REST API, so GitHub Pages alone cann
 1. Push the `Dockerfile` at the repository root to GitHub.
 2. In Render, create a **Web Service** and connect this repository. Select **Docker** as the runtime.
 3. Deploy the service. Render provides a public HTTPS URL when the deployment succeeds.
-4. Add the resulting URL to this README as the live demo link.
+4. The deployed app is available at [Smart Parking Slot Allocation System](https://smartparkingsystem-gma6.onrender.com/).
 
 The container listens on Render's `PORT` and binds to `0.0.0.0`. File-based parking history and state are stored in the container; configure persistent storage on the hosting provider if that data must survive restarts or redeployments.
 
