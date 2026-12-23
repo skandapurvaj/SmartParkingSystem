@@ -42,10 +42,11 @@ const ParkMap3D = (() => {
     return sprite;
   }
 
-  function buildVehicleMesh(category, isMine) {
+  function buildVehicleMesh(category, isMine, seedIdx = 0) {
     const g = new THREE.Group();
-    const paintColor = isMine ? 0x2563eb : (category === "EV_CHARGING" ? 0x06b6d4 : (category === "ACCESSIBLE_CAR" ? 0x6366f1 : (category === "BIKE" ? 0xf97316 : 0xe2e8f0)));
-    const bodyMat = new THREE.MeshStandardMaterial({ color: paintColor, roughness: 0.35, metalness: 0.55 });
+    const carPalette = [0xf8fafc, 0x38bdf8, 0xfb7185, 0xa78bfa, 0xfbbf24, 0x94a3b8, 0x34d399];
+    const paintColor = isMine ? 0x3b82f6 : (category === "EV_CHARGING" ? 0x06b6d4 : (category === "ACCESSIBLE_CAR" ? 0x818cf8 : (category === "BIKE" ? 0xf97316 : carPalette[seedIdx % carPalette.length])));
+    const bodyMat = new THREE.MeshStandardMaterial({ color: paintColor, roughness: 0.25, metalness: 0.62 });
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.85, transparent: true, opacity: 0.72 });
     const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -169,11 +170,11 @@ const ParkMap3D = (() => {
     const height = container.clientHeight || (previewMode ? 360 : 480);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1220);
-    scene.fog = new THREE.Fog(0x0b1220, 48, 120);
+    scene.background = new THREE.Color(0x0d182e);
+    scene.fog = new THREE.FogExp2(0x0d182e, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 250);
-    const defaultPos = previewMode ? { x: 24, y: 20, z: 26 } : { x: 0, y: 26, z: 32 };
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 280);
+    const defaultPos = previewMode ? { x: 26, y: 18, z: 28 } : { x: 0, y: 26, z: 32 };
     camera.position.set(defaultPos.x, defaultPos.y, defaultPos.z);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -181,6 +182,8 @@ const ParkMap3D = (() => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
 
     const controls = (typeof THREE.OrbitControls !== "undefined")
@@ -188,27 +191,30 @@ const ParkMap3D = (() => {
       : null;
     if (controls) {
       controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.maxPolarAngle = Math.PI / 2 - 0.06;
+      controls.dampingFactor = 0.07;
+      controls.maxPolarAngle = Math.PI / 2 - 0.08;
       controls.minDistance = 8;
-      controls.maxDistance = 75;
+      controls.maxDistance = 80;
       controls.autoRotate = previewMode;
-      controls.autoRotateSpeed = 0.55;
+      controls.autoRotateSpeed = 0.7;
     }
 
-    // Lighting
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9);
+    // Studio Lighting (bright key + cool rim + soft hemisphere)
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.15);
     scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xffffff, 1.05);
-    dir.position.set(18, 34, 22);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.35);
+    dir.position.set(20, 38, 24);
     dir.castShadow = true;
     dir.shadow.mapSize.width = 1024;
     dir.shadow.mapSize.height = 1024;
-    dir.shadow.camera.left = -35;
-    dir.shadow.camera.right = 35;
-    dir.shadow.camera.top = 35;
-    dir.shadow.camera.bottom = -35;
+    dir.shadow.camera.left = -40;
+    dir.shadow.camera.right = 40;
+    dir.shadow.camera.top = 40;
+    dir.shadow.camera.bottom = -40;
     scene.add(dir);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 0.75);
+    rim.position.set(-28, 18, -22);
+    scene.add(rim);
 
     // Groups
     const staticGroup = new THREE.Group();
@@ -260,21 +266,26 @@ const ParkMap3D = (() => {
       const lotW = Math.max(18, (maxCol + 1) * cellW + 8);
       const lotD = Math.max(16, (maxRow + 1) * cellD + 9);
 
+      // Architectural Grid Apron
+      const outerGrid = new THREE.GridHelper(lotW + 50, 32, 0x1d4ed8, 0x1e293b);
+      outerGrid.position.y = -0.18;
+      staticGroup.add(outerGrid);
+
       // Asphalt ground
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(lotW + 10, lotD + 10),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.92, metalness: 0.05 })
+        new THREE.PlaneGeometry(lotW + 8, lotD + 8),
+        new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.88, metalness: 0.08 })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       staticGroup.add(ground);
 
-      // Perimeter curb
+      // Perimeter glowing curb
       const border = new THREE.Mesh(
-        new THREE.BoxGeometry(lotW + 1.2, 0.25, lotD + 1.2),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+        new THREE.BoxGeometry(lotW + 1.4, 0.28, lotD + 1.4),
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 })
       );
-      border.position.y = -0.11;
+      border.position.y = -0.12;
       staticGroup.add(border);
 
       // Entry / Exit Gate arch
@@ -326,7 +337,7 @@ const ParkMap3D = (() => {
 
       // Draw each real backend slot
       const visibleIds = new Set(applyFilters(slots, filters).map((x) => x.id));
-      slots.forEach((s) => {
+      slots.forEach((s, slotIdx) => {
         const r = s.row ?? 0;
         const c = s.col ?? 0;
         const x = (c - maxCol / 2) * cellW;
@@ -382,7 +393,7 @@ const ParkMap3D = (() => {
 
         // 3D Vehicle when occupied
         if (s.occupied && !isDimmed) {
-          const veh = buildVehicleMesh(s.category, !!s.isMine);
+          const veh = buildVehicleMesh(s.category, !!s.isMine, slotIdx);
           veh.position.set(x, 0.08, z);
           slotGroup.add(veh);
         }

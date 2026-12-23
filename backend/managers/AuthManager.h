@@ -384,23 +384,29 @@ public:
         std::lock_guard<std::mutex> lock(mtx_);
         int64_t now = nowEpochSeconds();
         std::string email = normalizeEmail(rawEmail);
+        // Rate-limit strictly per email (never globally by shared proxy IP on Render/NAT!)
         std::string emailKey = "email:" + email;
-        std::string ipKey = "ip:" + clientIp;
 
-        if (isRateLimitedUnlocked(emailKey, now) || isRateLimitedUnlocked(ipKey, now)) {
+        if (isRateLimitedUnlocked(emailKey, now)) {
+            int64_t remaining = attemptsByKey_[emailKey].lockedUntil - now;
+            if (remaining < 1) remaining = 1;
             return {
                 {"ok", false},
                 {"code", 429},
-                {"error", "Too many failed login attempts. Please wait 5 minutes and try again."}
+                {"error", "Too many failed attempts for this email. Please wait " + std::to_string(remaining) + " seconds and try again."}
             };
         }
 
         User* u = findUserByEmailUnlocked(email);
         if (u == nullptr || !PasswordHasher::verifyPassword(password, u->passwordHash)) {
             recordFailureUnlocked(emailKey, now);
-            recordFailureUnlocked(ipKey, now);
+            int used = attemptsByKey_[emailKey].count;
+            int left = std::max(0, MAX_FAILED_LOGINS - used);
             appendAuditUnlocked("", email, "ANONYMOUS", "LOGIN_FAILED", email, "", "Invalid credentials from " + clientIp);
-            return {{"ok", false}, {"code", 401}, {"error", "Invalid email or password."}};
+            std::string msg = left > 0
+                ? ("Invalid email or password (" + std::to_string(left) + " attempt(s) remaining before temporary lock).")
+                : "Too many failed attempts for this email. Account sign-in locked for 5 minutes.";
+            return {{"ok", false}, {"code", 401}, {"error", msg}};
         }
 
         if (!u->active) {
@@ -408,7 +414,6 @@ public:
         }
 
         clearFailuresUnlocked(emailKey);
-        clearFailuresUnlocked(ipKey);
 
         u->lastLoginAt = now;
         saveUsersUnlocked();

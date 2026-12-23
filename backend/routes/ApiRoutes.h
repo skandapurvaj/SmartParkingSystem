@@ -104,7 +104,10 @@ inline std::string getClientIp(const httplib::Request& req) {
     if (req.has_header("X-Forwarded-For")) {
         std::string xff = req.get_header_value("X-Forwarded-For");
         auto comma = xff.find(',');
-        return comma == std::string::npos ? xff : xff.substr(0, comma);
+        std::string first = (comma == std::string::npos ? xff : xff.substr(0, comma));
+        while (!first.empty() && first.front() == ' ') first.erase(first.begin());
+        while (!first.empty() && first.back() == ' ') first.pop_back();
+        if (!first.empty()) return first;
     }
     return req.remote_addr.empty() ? "unknown" : req.remote_addr;
 }

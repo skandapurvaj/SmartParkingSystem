@@ -419,6 +419,10 @@ int main() {
         }
         auto locked = auth.login("rate@example.com", "Pass1234", false, "10.0.0.5");
         check(!locked["ok"].get<bool>() && locked["code"] == 429, "6th attempt must be rate-limited (429)");
+        // Another user behind the same Render proxy IP must NOT be locked out!
+        auth.registerUser("Other User", "other@example.com", "", "Pass1234", "Pass1234");
+        auto otherOk = auth.login("other@example.com", "Pass1234", false, "10.0.0.5");
+        check(otherOk["ok"].get<bool>() && otherOk["code"] == 200, "shared proxy IP must not lock out other users");
         cleanupDir(dir);
     });
 
