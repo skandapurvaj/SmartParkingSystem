@@ -3,646 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Park-Smart — Find Your Spot. Skip the Search.</title>
-  <meta name="description" content="Smart Parking Slot Allocation System powered by C++17 custom data structures, real-time availability, interactive 3D parking maps, and advance reservations." />
+  <title>Park-Smart — Parking Made Simple.</title>
+  <meta name="description" content="Find available parking, reserve your space and save time with Park-Smart." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/landing.css" />
-  <script src="/assets/three.min.js" defer></script>
-  <script src="/js/landing_hero3d.js" defer></script>
   <script src="/js/landing.js" defer></script>
 </head>
 <body>
-  <!-- ==================== CINEMATIC INTRO (<= 2s, once/session) ==================== -->
-  <div class="intro-overlay" id="introOverlay" aria-hidden="true">
-    <div class="intro-stage">
-      <div class="intro-headlights">
-        <span class="headlight-beam left"></span>
-        <span class="headlight-beam right"></span>
-        <span class="headlight-dot left"></span>
-        <span class="headlight-dot right"></span>
-      </div>
-      <div class="intro-logo">
-        <div class="intro-logo-mark">P</div>
-        <div class="intro-logo-text">Park-Smart</div>
-        <div class="intro-scanline"></div>
-      </div>
-      <div class="intro-road"></div>
-    </div>
-    <button type="button" class="intro-skip" id="introSkipBtn">Skip intro</button>
-  </div>
-
-  <!-- ==================== FLOATING NAVIGATION BAR ==================== -->
+  <!-- ==================== NAVIGATION BAR ==================== -->
   <header class="nav" id="navbar">
     <div class="container nav-inner">
       <a href="#home" class="brand" aria-label="Park-Smart Home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
-            <path d="M7.5 18.5V5.5h5.2a4.1 4.1 0 0 1 0 8.2H7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="17.5" cy="17.5" r="2" fill="#E0F2FE"/>
+            <path d="M8 18V6h4.8a3.8 3.8 0 0 1 0 7.6H8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
         <span>Park-Smart</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#home" class="nav-link active">Home</a>
-        <a href="#features" class="nav-link">Features</a>
-        <a href="#how" class="nav-link">How It Works</a>
-        <a href="#parking-map" class="nav-link">Parking Map</a>
-        <a href="#technology" class="nav-link">Technology</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#parking-map">Parking Map</a>
+        <a href="#pricing">Pricing</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="/login" class="btn btn-ghost">Login</a>
-        <a href="/register" class="btn btn-primary btn-sm">
-          Get Started
-          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+        <a href="/login" class="btn btn-link">Login</a>
+        <a href="/register" class="btn btn-navy btn-sm">Get Started</a>
       </div>
 
-      <button type="button" class="nav-burger" id="navBurger" aria-label="Toggle menu" aria-expanded="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <button type="button" class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
       </button>
     </div>
   </header>
 
-  <div class="mobile-drawer" id="mobileDrawer">
+  <div class="mobile-menu" id="mobileMenu">
     <a href="#home" class="m-link">Home</a>
-    <a href="#features" class="m-link">Features</a>
-    <a href="#how" class="m-link">How It Works</a>
+    <a href="#how-it-works" class="m-link">How It Works</a>
     <a href="#parking-map" class="m-link">Parking Map</a>
-    <a href="#technology" class="m-link">Technology</a>
-    <div class="mobile-drawer-actions">
-      <a href="/login" class="btn btn-secondary">Login</a>
-      <a href="/register" class="btn btn-primary">Get Started</a>
+    <a href="#pricing" class="m-link">Pricing</a>
+    <div class="mobile-menu-actions">
+      <a href="/login" class="btn btn-outline">Login</a>
+      <a href="/register" class="btn btn-navy">Get Started</a>
     </div>
   </div>
 
-  <!-- ==================== HERO SECTION ==================== -->
+  <!-- ==================== HERO SECTION (45 / 55 SPLIT) ==================== -->
   <section class="hero" id="home">
-    <div class="hero-bg-grid" aria-hidden="true"></div>
-    <div class="hero-bg-glow" aria-hidden="true"></div>
-
-    <div class="container hero-grid">
-      <div>
-        <div class="status-pill">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>Smart Parking Management System</span>
-        </div>
+    <div class="hero-inner">
+      <div class="hero-copy">
         <h1>
-          Find Your Spot.
-          <span class="accent-line">Skip the Search.</span>
+          Parking Made
+          <span class="highlight">Simple.</span>
         </h1>
-        <p class="hero-sub">
-          Check parking availability, reserve a space and manage your parking experience in one place.
-        </p>
-        <div class="hero-cta">
-          <a href="/register" class="btn btn-primary btn-lg">
-            Explore Parking
-            <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <p>Find available parking, reserve your space and save time with Park-Smart.</p>
+        <div class="hero-actions">
+          <a href="/register" class="btn btn-navy btn-lg">
+            Find Parking
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
           </a>
-          <a href="#parking-map" class="btn btn-secondary btn-lg">View Live Map</a>
+          <a href="#parking-map" class="btn btn-outline btn-lg">View Parking Map</a>
         </div>
       </div>
 
-      <div class="hero-3d-wrap">
-        <div class="hero-3d-canvas" id="hero3DCanvas" aria-label="Interactive 3D Isometric Parking Environment"></div>
-        <span class="hero-3d-badge" id="hero3DBadge">Illustrative 3D preview · Hover a slot</span>
+      <div class="hero-media">
+        <img
+          src="/assets/hero-parking.jpg"
+          alt="Metallic silver sedan parked in a bright modern architectural parking facility"
+          class="hero-img"
+        />
       </div>
     </div>
-
-    <a href="#availability" class="scroll-cue" aria-label="Scroll to live availability">
-      <span class="scroll-mouse"><span></span></span>
-      <span>Scroll</span>
-    </a>
   </section>
 
-  <!-- ==================== LIVE PARKING AVAILABILITY ==================== -->
-  <section class="stats-section" id="availability" aria-label="Live Parking Availability">
+  <!-- ==================== LIVE AVAILABILITY STRIP ==================== -->
+  <section class="availability-bar" aria-label="Live parking availability">
     <div class="container">
-      <div class="stats-header">
-        <span class="kicker" style="margin:0;">Live Telemetry</span>
-        <span class="stats-conn" id="statsConn">Connecting to C++ backend…</span>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-cell">
-          <div class="stat-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
-            <span>Total Parking Slots</span>
-          </div>
-          <div class="stat-value" id="statTotal"><span class="skeleton"></span></div>
-          <div class="stat-sub">Configured lot capacity</div>
+      <div class="avail-grid">
+        <div class="avail-item">
+          <div class="avail-num" id="countTotal">—</div>
+          <div class="avail-label"><span class="dot total" aria-hidden="true"></span>Total Spaces</div>
         </div>
-
-        <div class="stat-cell">
-          <div class="stat-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>
-            <span>Available Slots</span>
-          </div>
-          <div class="stat-value" id="statAvail" style="color:var(--green);"><span class="skeleton"></span></div>
-          <div class="stat-sub">Open for immediate entry</div>
+        <div class="avail-item">
+          <div class="avail-num" id="countAvailable">—</div>
+          <div class="avail-label"><span class="dot avail" aria-hidden="true"></span>Available</div>
         </div>
-
-        <div class="stat-cell">
-          <div class="stat-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/></svg>
-            <span>Occupied Slots</span>
-          </div>
-          <div class="stat-value" id="statOcc" style="color:var(--red);"><span class="skeleton"></span></div>
-          <div class="stat-sub">Active sessions (anonymous)</div>
+        <div class="avail-item">
+          <div class="avail-num" id="countOccupied">—</div>
+          <div class="avail-label"><span class="dot occ" aria-hidden="true"></span>Occupied</div>
         </div>
-
-        <div class="stat-cell">
-          <div class="stat-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            <span>Reserved Slots</span>
-          </div>
-          <div class="stat-value" id="statRes" style="color:var(--amber);"><span class="skeleton"></span></div>
-          <div class="stat-sub">Active advance holds</div>
+        <div class="avail-item">
+          <div class="avail-num" id="countReserved">—</div>
+          <div class="avail-label"><span class="dot res" aria-hidden="true"></span>Reserved</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== FEATURES BENTO GRID ==================== -->
-  <section class="section" id="features">
+  <!-- ==================== HOW IT WORKS ==================== -->
+  <section class="section" id="how-it-works">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">Capabilities</span>
-        <h2>Everything You Need to Park Smarter.</h2>
-        <p>From finding a space to completing your parking session.</p>
+      <div class="section-head fade-in">
+        <h2>How It Works</h2>
+        <p>Reserve, park and check out in three straightforward steps.</p>
       </div>
 
-      <div class="bento">
-        <!-- Feature 1: Wide Card -->
-        <article class="bento-card span-7 reveal">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </div>
-            <h3>Smart Slot Allocation</h3>
-            <p>Automatically assign the nearest compatible parking space across cars, bikes, EVs and accessible bays without manual searching.</p>
-          </div>
-          <div class="mini-visual" aria-hidden="true">
-            <svg viewBox="0 0 460 112" width="100%">
-              <rect x="10" y="14" width="60" height="36" rx="6" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.2"/>
-              <rect x="82" y="14" width="60" height="36" rx="6" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.2"/>
-              <rect x="154" y="14" width="60" height="36" rx="6" fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="1.8"/>
-              <rect x="226" y="14" width="60" height="36" rx="6" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.2"/>
-              <rect x="298" y="14" width="60" height="36" rx="6" fill="rgba(34,197,94,0.10)" stroke="rgba(34,197,94,0.45)" stroke-width="1.2"/>
-              <rect x="370" y="14" width="76" height="36" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2"/>
-              <text x="184" y="36" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="11" font-weight="700">C03</text>
-              <text x="408" y="36" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">EV-01</text>
-              <path class="mini-alloc-path" d="M 18 92 L 184 92 L 184 52" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-              <circle cx="18" cy="92" r="5" fill="#2563eb"/>
-              <text x="200" y="96" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">nearest compatible bay → 9m</text>
+      <div class="steps-grid fade-in">
+        <div class="step">
+          <div class="step-top">
+            <span class="step-num">01</span>
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.2" y2="16.2"/>
             </svg>
           </div>
-        </article>
+          <h3>Find a Space</h3>
+          <p>Check available parking spaces.</p>
+        </div>
 
-        <!-- Feature 2 -->
-        <article class="bento-card span-5 reveal">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            </div>
-            <h3>Interactive Parking Map</h3>
-            <p>Explore live availability through a clear isometric and top-down bay layout with instant status indicators.</p>
-          </div>
-          <div class="mini-visual" aria-hidden="true">
-            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
-              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #f59e0b;background:rgba(245,158,11,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
-              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Feature 3 -->
-        <article class="bento-card span-4 reveal">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </div>
-            <h3>Advance Reservations</h3>
-            <p>Reserve a compatible space before arriving, with automatic expiry release if unused.</p>
-          </div>
-          <div class="mini-visual mono" style="font-size:11.5px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;" aria-hidden="true">
-            <span>RES · C04</span>
-            <span style="color:var(--amber);">HOLD 29:45</span>
-          </div>
-        </article>
-
-        <!-- Feature 4 -->
-        <article class="bento-card span-4 reveal">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            </div>
-            <h3>Automated Billing</h3>
-            <p>Calculate charges strictly from actual parked duration and configurable INR hourly rates.</p>
-          </div>
-          <div class="mini-visual mono" style="font-size:11.5px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;" aria-hidden="true">
-            <span>WAIT TIME</span>
-            <span style="color:var(--green);">₹0.00 FREE</span>
-          </div>
-        </article>
-
-        <!-- Feature 5 -->
-        <article class="bento-card span-4 reveal">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </div>
-            <h3>Priority Parking</h3>
-            <p>Verified emergency, accessible and reservation-priority processing via Binary Min-Heap.</p>
-          </div>
-          <div class="mini-visual mono" style="font-size:11.5px;display:flex;gap:8px;align-items:center;" aria-hidden="true">
-            <span style="color:#ef4444;">P1 EM</span>
-            <span style="color:var(--muted);">→</span>
-            <span style="color:#a78bfa;">P2 ACC</span>
-            <span style="color:var(--muted);">→</span>
-            <span style="color:var(--amber);">P3 RES</span>
-          </div>
-        </article>
-
-        <!-- Feature 6: Wide Analytics -->
-        <article class="bento-card span-12 reveal" style="grid-column:1 / -1;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:28px;">
-          <div>
-            <div class="feat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </div>
-            <h3>Analytics Dashboard</h3>
-            <p>Monitor live utilization, peak parking hours using a fixed-size sliding window, daily arrivals, category splits and revenue trends directly from stored records.</p>
-          </div>
-          <div class="mini-visual" aria-hidden="true">
-            <svg viewBox="0 0 420 96" width="100%">
-              <polyline points="12,76 68,62 124,68 180,38 236,44 292,20 348,32 406,14" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <polygon points="12,76 68,62 124,68 180,38 236,44 292,20 348,32 406,14 406,88 12,88" fill="rgba(56,189,248,0.12)"/>
-              <line x1="12" y1="88" x2="406" y2="88" stroke="rgba(148,163,184,0.2)"/>
-              <circle cx="292" cy="20" r="4" fill="#38bdf8"/>
+        <div class="step">
+          <div class="step-top">
+            <span class="step-num">02</span>
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <polyline points="9 14 11.2 16.2 15.5 11.5"/>
             </svg>
           </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== HOW IT WORKS TIMELINE ==================== -->
-  <section class="section alt" id="how">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">Workflow</span>
-        <h2>Park in Four Simple Steps.</h2>
-        <p>Guided automation from registration to receipt generation.</p>
-      </div>
-
-      <div class="timeline-wrap reveal">
-        <div class="timeline-road" aria-hidden="true">
-          <div class="road-track">
-            <div class="road-progress" id="roadProgress"></div>
-            <div class="road-car" id="roadCar">
-              <svg viewBox="0 0 56 28" width="52" height="26">
-                <rect x="4" y="8" width="48" height="14" rx="6" fill="#2563eb"/>
-                <path d="M14 9l6-6h16l6 6z" fill="#38bdf8"/>
-                <circle cx="15" cy="22" r="4" fill="#0b1018" stroke="#94a3b8" stroke-width="1.5"/>
-                <circle cx="41" cy="22" r="4" fill="#0b1018" stroke="#94a3b8" stroke-width="1.5"/>
-                <rect x="49" y="12" width="4" height="4" rx="1" fill="#fef08a"/>
-              </svg>
-            </div>
-          </div>
+          <h3>Reserve Your Spot</h3>
+          <p>Select a suitable parking space.</p>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-item active" tabindex="0">
-            <span class="step-num">STEP 01</span>
-            <h3>Enter Vehicle Details</h3>
-            <p>Provide your registration number and vehicle category.</p>
+        <div class="step">
+          <div class="step-top">
+            <span class="step-num">03</span>
+            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 17H3v-5l2-5h14l2 5v5h-2"/>
+              <circle cx="7.5" cy="17" r="2.2"/>
+              <circle cx="16.5" cy="17" r="2.2"/>
+            </svg>
           </div>
-          <div class="step-item" tabindex="0">
-            <span class="step-num">STEP 02</span>
-            <h3>Find Your Space</h3>
-            <p>The system identifies a compatible available slot.</p>
-          </div>
-          <div class="step-item" tabindex="0">
-            <span class="step-num">STEP 03</span>
-            <h3>Park Your Vehicle</h3>
-            <p>Follow the parking map to your allocated space.</p>
-          </div>
-          <div class="step-item" tabindex="0">
-            <span class="step-num">STEP 04</span>
-            <h3>Complete Your Exit</h3>
-            <p>Calculate your parking charges and generate your receipt.</p>
-          </div>
+          <h3>Park &amp; Exit</h3>
+          <p>Park your vehicle and complete your billing.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== INTERACTIVE PARKING MAP PREVIEW ==================== -->
-  <section class="section" id="parking-map">
+  <!-- ==================== INTERACTIVE PARKING MAP ==================== -->
+  <section class="section alt" id="parking-map">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">Live Map Preview</span>
-        <h2>See Your Space Before You Arrive.</h2>
-        <p>Anonymous real-time slot availability synced from the backend. No personal or registration data is exposed publicly.</p>
+      <div class="section-head fade-in">
+        <h2>Find Your Parking Space</h2>
+        <p>Select a category to check real-time availability across the facility.</p>
       </div>
 
-      <div class="map-shell reveal">
+      <div class="map-card fade-in" id="mapCard">
         <div class="map-toolbar">
-          <div class="filter-pills" role="group" aria-label="Filter slots by vehicle category">
-            <button type="button" class="pill-btn active" data-map-filter="ALL">All Bays</button>
-            <button type="button" class="pill-btn" data-map-filter="STANDARD_CAR">Standard Car</button>
-            <button type="button" class="pill-btn" data-map-filter="BIKE">Two-Wheeler</button>
-            <button type="button" class="pill-btn" data-map-filter="EV_CHARGING">EV Charging</button>
-            <button type="button" class="pill-btn" data-map-filter="ACCESSIBLE_CAR">Accessible</button>
+          <div class="filter-group" role="group" aria-label="Filter by vehicle category">
+            <button type="button" class="filter-btn active" data-filter="ALL">All Spaces</button>
+            <button type="button" class="filter-btn" data-filter="STANDARD_CAR">Standard Car</button>
+            <button type="button" class="filter-btn" data-filter="BIKE">Two-Wheeler</button>
+            <button type="button" class="filter-btn" data-filter="EV_CHARGING">Electric Vehicle</button>
+            <button type="button" class="filter-btn" data-filter="ACCESSIBLE_CAR">Accessible</button>
           </div>
 
-          <div class="map-controls">
-            <button type="button" class="ctrl-btn" id="mapViewToggleBtn">Top-Down</button>
-            <button type="button" class="ctrl-btn" id="mapZoomOutBtn" aria-label="Zoom out">−</button>
-            <button type="button" class="ctrl-btn" id="mapZoomInBtn" aria-label="Zoom in">+</button>
-            <button type="button" class="ctrl-btn" id="mapZoomResetBtn" aria-label="Reset zoom">Reset</button>
+          <div class="map-tools">
+            <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
+            <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+            <button type="button" class="tool-btn" id="zoomResetBtn">Reset</button>
+            <button type="button" class="tool-btn" id="fullscreenBtn">Fullscreen</button>
           </div>
         </div>
 
-        <div class="map-viewport">
-          <div class="map-stage isometric" id="previewMapStage">
-            <div class="map-lot" id="previewMapLot"></div>
+        <div class="map-canvas-area">
+          <div class="map-scale-wrap" id="mapScaleWrap">
+            <div class="lot-surface" id="lotSurface"></div>
           </div>
         </div>
 
         <div class="map-footer">
-          <div class="legend" aria-label="Slot status legend">
-            <span class="legend-item"><span class="sw avail" aria-hidden="true"></span> Available</span>
-            <span class="legend-item"><span class="sw occ" aria-hidden="true"></span> Occupied</span>
-            <span class="legend-item"><span class="sw res" aria-hidden="true"></span> Reserved</span>
+          <div class="legend" aria-label="Parking status legend">
+            <span class="legend-item"><span class="dot avail" aria-hidden="true"></span>Available</span>
+            <span class="legend-item"><span class="dot occ" aria-hidden="true"></span>Occupied</span>
+            <span class="legend-item"><span class="dot res" aria-hidden="true"></span>Reserved</span>
           </div>
-          <a href="/dashboard" class="btn btn-primary btn-sm">
-            Open Full Parking Map
-            <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
+          <a href="/login" class="btn btn-navy btn-sm">Reserve a Space →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== PARKING PRICING ==================== -->
-  <section class="section alt" id="pricing">
+  <!-- ==================== PRICING ==================== -->
+  <section class="section" id="pricing">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">Rates</span>
-        <h2>Simple, Transparent Parking Rates.</h2>
-        <p>Live hourly pricing loaded straight from our backend configuration.</p>
+      <div class="section-head fade-in">
+        <h2>Parking Rates</h2>
+        <p>Straightforward hourly pricing across every vehicle category.</p>
       </div>
 
-      <div class="rates-grid reveal">
-        <div class="rate-card">
-          <div class="rate-art" aria-hidden="true">
-            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="24" cy="40" r="11"/><circle cx="84" cy="40" r="11"/>
-              <path d="M24 40l16-16h24l12 16M40 24l6-9h10"/>
-            </svg>
-          </div>
-          <h3 class="rate-name">Two-Wheeler</h3>
-          <div class="rate-price" id="rateBike">₹10 <span>/ hr</span></div>
-          <p class="rate-meta">Compact bays located near the entrance gate for quick access.</p>
-        </div>
-
-        <div class="rate-card">
-          <div class="rate-art" aria-hidden="true">
-            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 36l6-12 14-8h36l16 8 14 6v8H12z"/>
-              <circle cx="30" cy="39" r="8" fill="#101722"/><circle cx="80" cy="39" r="8" fill="#101722"/>
-            </svg>
-          </div>
-          <h3 class="rate-name">Standard Car</h3>
-          <div class="rate-price" id="rateCar">₹30 <span>/ hr</span></div>
-          <p class="rate-meta">Wide bays allocated nearest to the entrance within compatible zones.</p>
-        </div>
-
-        <div class="rate-card">
-          <div class="rate-art" aria-hidden="true">
-            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10 36l6-12 14-8h34l16 8 12 6v8H10z"/>
-              <circle cx="28" cy="39" r="8" fill="#101722"/><circle cx="76" cy="39" r="8" fill="#101722"/>
-              <polygon points="99,14 93,26 99,26 94,38 104,23 98,23" fill="#38BDF8" stroke="none"/>
-            </svg>
-          </div>
-          <h3 class="rate-name">Electric Vehicle</h3>
-          <div class="rate-price" id="rateEv">₹40 <span>/ hr</span></div>
-          <p class="rate-meta">Dedicated bays equipped with EV charging pedestals.</p>
-        </div>
-
-        <div class="rate-card">
-          <div class="rate-art" aria-hidden="true">
-            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="52" cy="14" r="4"/>
-              <path d="M52 18v15h14l6 11"/>
-              <path d="M46 27a12 12 0 1 0 16 14"/>
-            </svg>
-          </div>
-          <h3 class="rate-name">Accessible Car</h3>
-          <div class="rate-price" id="rateAcc">₹30 <span>/ hr</span></div>
-          <p class="rate-meta">Closest bays to the entrance for verified permit holders.</p>
-        </div>
-      </div>
-
-      <div class="rounding-note reveal">
-        <span><strong>Billing Rule:</strong> Partial hours are rounded up to the next full hour (ceiling rule, minimum 1 hour).</span>
-        <span class="mono" style="color:var(--green);">Queue waiting time = ₹0</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TECHNOLOGY SHOWCASE ==================== -->
-  <section class="section" id="technology">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">Architecture</span>
-        <h2>Behind the Parking Engine.</h2>
-        <p>Built with C++ and custom data structures to manage parking allocation, waiting queues and vehicle records.</p>
-      </div>
-
-      <div class="tech-grid reveal">
-        <!-- Animated Hash Table -->
-        <div class="tech-card">
-          <div class="tech-card-head">
-            <h3>Hash Table</h3>
-            <span class="cplx-tag">O(1) avg</span>
-          </div>
-          <svg viewBox="0 0 300 110" width="100%" aria-label="Hash Table Separate Chaining Illustration">
-            <rect class="ds-pulse-1" x="12" y="12" width="44" height="24" rx="5" stroke-width="1.5"/>
-            <text x="34" y="28" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">B[0]</text>
-            <line x1="56" y1="24" x2="86" y2="24" stroke="#475569" stroke-width="1.5"/>
-            <rect class="ds-pulse-2" x="86" y="12" width="76" height="24" rx="5" stroke-width="1.5"/>
-            <text x="124" y="28" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="9.5">KA01AB</text>
-            <line x1="162" y1="24" x2="188" y2="24" stroke="#475569" stroke-width="1.5"/>
-            <rect class="ds-pulse-3" x="188" y="12" width="76" height="24" rx="5" stroke-width="1.5"/>
-            <text x="226" y="28" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="9.5">MH12EF</text>
-
-            <rect x="12" y="46" width="44" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
-            <text x="34" y="62" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">B[1]</text>
-            <line x1="56" y1="58" x2="86" y2="58" stroke="#475569" stroke-width="1.5"/>
-            <rect x="86" y="46" width="76" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
-            <text x="124" y="62" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9.5">DL03GH</text>
-
-            <rect x="12" y="80" width="44" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
-            <text x="34" y="96" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">B[2]</text>
-            <text x="88" y="96" fill="#64748b" font-family="JetBrains Mono" font-size="10">→ NULL</text>
+      <div class="rates-row fade-in">
+        <div class="rate-item">
+          <svg class="rate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+            <path d="M5.5 17.5L9 10h6l3.5 7.5M10 10l1.5-3H14"/>
           </svg>
+          <h3 class="rate-title">Two-Wheeler</h3>
+          <div class="rate-amount" id="rateBike">₹10<span>/hr</span></div>
         </div>
 
-        <!-- Animated FIFO Queue -->
-        <div class="tech-card">
-          <div class="tech-card-head">
-            <h3>FIFO Queue</h3>
-            <span class="cplx-tag">O(1) enq/deq</span>
-          </div>
-          <svg viewBox="0 0 300 110" width="100%" aria-label="Linked List FIFO Queue Illustration">
-            <text x="48" y="24" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="9.5" font-weight="700">FRONT</text>
-            <text x="242" y="24" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9.5" font-weight="700">REAR</text>
-            <line x1="48" y1="28" x2="48" y2="42" stroke="#22c55e" stroke-width="1.5"/>
-            <line x1="242" y1="28" x2="242" y2="42" stroke="#38bdf8" stroke-width="1.5"/>
-
-            <rect class="ds-pulse-1" x="14" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
-            <text x="48" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR07</text>
-            <line x1="82" y1="62" x2="112" y2="62" stroke="#475569" stroke-width="1.8"/>
-
-            <rect class="ds-pulse-2" x="112" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
-            <text x="146" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR08</text>
-            <line x1="180" y1="62" x2="208" y2="62" stroke="#475569" stroke-width="1.8"/>
-
-            <rect class="ds-pulse-3" x="208" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
-            <text x="242" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR11</text>
-            <text x="150" y="99" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="9.5">node → next → NULL</text>
+        <div class="rate-item">
+          <svg class="rate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15v-3l2.2-5h11.6L20 12v3H4z"/>
+            <circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>
           </svg>
+          <h3 class="rate-title">Standard Car</h3>
+          <div class="rate-amount" id="rateCar">₹30<span>/hr</span></div>
         </div>
 
-        <!-- Animated Binary Min-Heap -->
-        <div class="tech-card">
-          <div class="tech-card-head">
-            <h3>Binary Min-Heap</h3>
-            <span class="cplx-tag">O(log n)</span>
-          </div>
-          <svg viewBox="0 0 300 110" width="100%" aria-label="Binary Min-Heap Priority Tree Illustration">
-            <line x1="150" y1="26" x2="88" y2="68" stroke="#475569" stroke-width="1.6"/>
-            <line x1="150" y1="26" x2="212" y2="68" stroke="#475569" stroke-width="1.6"/>
-            <circle class="ds-pulse-1" cx="150" cy="26" r="18" stroke-width="2"/>
-            <text x="150" y="30" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10" font-weight="700">P1</text>
-            <circle class="ds-pulse-2" cx="88" cy="70" r="16" stroke-width="1.6"/>
-            <text x="88" y="74" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">P2</text>
-            <circle class="ds-pulse-3" cx="212" cy="70" r="16" stroke-width="1.6"/>
-            <text x="212" y="74" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">P3</text>
-            <text x="150" y="102" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="9.5">parent=(i-1)/2 · child=2i+1,2i+2</text>
+        <div class="rate-item">
+          <svg class="rate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
           </svg>
+          <h3 class="rate-title">Electric Vehicle</h3>
+          <div class="rate-amount" id="rateEv">₹40<span>/hr</span></div>
         </div>
-      </div>
 
-      <div class="tech-tags reveal">
-        <span class="tech-tag">C++17 Backend</span>
-        <span class="tech-tag">Hash Tables</span>
-        <span class="tech-tag">FIFO Linked List Queues</span>
-        <span class="tech-tag">Binary Min-Heaps</span>
-        <span class="tech-tag">Priority Queues</span>
-        <span class="tech-tag">Heap Sort</span>
-        <span class="tech-tag">Sliding Window Algorithm</span>
-        <span class="tech-tag">REST APIs</span>
-      </div>
-
-      <div style="text-align:center;">
-        <a href="/admin/dashboard" class="btn btn-secondary btn-lg">
-          Explore Data Structures
-          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== FINAL CALL-TO-ACTION ==================== -->
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-box reveal">
-        <h2>Your Next Parking Space<br />Is Waiting.</h2>
-        <p>Explore available spaces and get started with Park-Smart.</p>
-        <div class="cta-actions">
-          <a href="/register" class="btn btn-primary btn-lg">Get Started</a>
-          <a href="/dashboard" class="btn btn-secondary btn-lg">Explore Dashboard</a>
-        </div>
-        <div class="cta-car-art" aria-hidden="true">
-          <svg viewBox="0 0 680 120" width="100%">
-            <defs>
-              <linearGradient id="carSil" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
-                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
-              </linearGradient>
-            </defs>
-            <path d="M90 92 Q135 58 215 48 Q285 24 385 26 Q465 28 525 56 Q575 68 598 92" fill="none" stroke="url(#carSil)" stroke-width="2.5"/>
-            <line x1="60" y1="96" x2="620" y2="96" stroke="rgba(56,189,248,0.28)" stroke-width="1.5"/>
-            <ellipse cx="205" cy="94" rx="34" ry="8" fill="rgba(37,99,235,0.28)"/>
-            <ellipse cx="485" cy="94" rx="34" ry="8" fill="rgba(37,99,235,0.28)"/>
+        <div class="rate-item">
+          <svg class="rate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="2"/>
+            <path d="M12 8v5h4l2.5 5"/>
+            <path d="M9.5 11.5a5 5 0 1 0 6 7"/>
           </svg>
+          <h3 class="rate-title">Accessible Car</h3>
+          <div class="rate-amount" id="rateAcc">₹30<span>/hr</span></div>
         </div>
       </div>
+
+      <p class="rate-note">Partial hours are rounded up to the next hour (minimum 1 hour). Queue waiting time is free.</p>
     </div>
   </section>
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-top">
-        <div>
-          <a href="#home" class="brand">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M7.5 18.5V5.5h5.2a4.1 4.1 0 0 1 0 8.2H7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="17.5" cy="17.5" r="2" fill="#E0F2FE"/>
-              </svg>
-            </span>
-            <span>Park-Smart</span>
-          </a>
-          <p class="footer-desc">Smart Parking Slot Allocation System built with C++17, custom Advanced Data Structures, and real-time 3D web visualization.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Navigation</h4>
+      <div class="footer-inner">
+        <a href="#home" class="brand" aria-label="Park-Smart">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M8 18V6h4.8a3.8 3.8 0 0 1 0 7.6H8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Park-Smart</span>
+        </a>
+
+        <nav class="footer-links" aria-label="Footer navigation">
           <a href="#home">Home</a>
-          <a href="#features">Features</a>
-          <a href="#how">How It Works</a>
-          <a href="#pricing">Rates</a>
-        </div>
-        <div class="footer-col">
-          <h4>Platform</h4>
           <a href="#parking-map">Parking Map</a>
-          <a href="/dashboard">Dashboard</a>
-          <a href="#technology">Technology</a>
-          <a href="/admin/dashboard">DS Visualizer</a>
-        </div>
-        <div class="footer-col">
-          <h4>Source</h4>
-          <a href="https://github.com/skandapurvaj/SmartParkingSystem" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="#pricing">Pricing</a>
           <a href="/login">Login</a>
-          <a href="/register">Create Account</a>
-        </div>
+          <a href="/register">Register</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
-        <span>© 2026 Park-Smart. All rights reserved.</span>
-        <span>Developed by Skanda Purvaj &amp; Team.</span>
-      </div>
+
+      <div class="footer-copy">© 2026 Park-Smart. All rights reserved.</div>
     </div>
   </footer>
 
-  <!-- Shared Floating Slot Tooltip -->
-  <div class="slot-tooltip" id="slotTooltip" role="tooltip"></div>
+  <div class="tooltip" id="slotTooltip" role="tooltip"></div>
 </body>
 </html>

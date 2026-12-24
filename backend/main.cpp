@@ -119,6 +119,9 @@ int main(int argc, char* argv[]) {
         svr.set_file_extension_and_mimetype_mapping("js", "application/javascript; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("json", "application/json; charset=utf-8");
         svr.set_file_extension_and_mimetype_mapping("svg", "image/svg+xml");
+        svr.set_file_extension_and_mimetype_mapping("jpg", "image/jpeg");
+        svr.set_file_extension_and_mimetype_mapping("jpeg", "image/jpeg");
+        svr.set_file_extension_and_mimetype_mapping("png", "image/png");
 
         // Clean multi-page SPA routing
         svr.Get("/", [frontendDir](const httplib::Request&, httplib::Response& res) {

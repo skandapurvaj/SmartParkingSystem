@@ -1,20 +1,16 @@
 /* ==========================================================================
-   Park-Smart Landing Page Interactive Controller
-   - Session-once <=2s intro animation (skippable + reduced-motion safe)
-   - Navbar glass scroll + active section spy + mobile drawer
-   - Real backend data fetch (/api/public/availability & /api/public/pricing)
-     with skeleton loaders, Render cold-start retry, and animated counters
-   - Interactive anonymous Parking Map preview (filters, iso/top-down, zoom, tooltip)
-   - Scroll-triggered reveals & animated road timeline car
+   Park-Smart — Minimal Public Landing Page Script
+   - Fetches real anonymous availability & pricing from the C++ backend
+   - Animated counters, smooth scroll reveals, mobile menu
+   - Interactive top-down parking map with realistic vehicle graphics,
+     category filters, zoom, fullscreen, and hover tooltips
    ========================================================================== */
 (() => {
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lastAvailability = null;
-  let lastPricing = null;
-  let mapFilter = "ALL";
-  let mapMode = "isometric";
-  let mapZoom = 1;
-  let hero3D = null;
+  let availability = null;
+  let pricing = null;
+  let activeFilter = "ALL";
+  let zoom = 1;
 
   const tooltip = document.getElementById("slotTooltip");
 
@@ -22,108 +18,70 @@
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function catLabel(cat) {
+  function categoryName(cat) {
     if (cat === "BIKE") return "Two-Wheeler";
     if (cat === "EV_CHARGING") return "Electric Vehicle";
     if (cat === "ACCESSIBLE_CAR") return "Accessible Car";
     return "Standard Car";
   }
 
-  function catShort(cat) {
-    if (cat === "BIKE") return "BIKE";
-    if (cat === "EV_CHARGING") return "EV";
-    if (cat === "ACCESSIBLE_CAR") return "ACC";
-    return "CAR";
-  }
-
-  function catRate(cat) {
-    const r = lastPricing?.ratesPerHour || {};
-    const sym = lastPricing?.symbol || "₹";
+  function rateForCategory(cat) {
+    const r = pricing?.ratesPerHour || {};
+    const sym = pricing?.symbol || "₹";
     if (cat === "BIKE") return `${sym}${r.BIKE ?? 10}/hr`;
     if (cat === "EV_CHARGING") return `${sym}${r.EV ?? 40}/hr`;
     if (cat === "ACCESSIBLE_CAR") return `${sym}${r.ACCESSIBLE_CAR ?? 30}/hr`;
     return `${sym}${r.CAR ?? 30}/hr`;
   }
 
-  /* ---------- 1. Cinematic Intro (max 2s, once per browser session) ---------- */
-  function initIntro() {
-    const overlay = document.getElementById("introOverlay");
-    if (!overlay) return;
-    if (reducedMotion || sessionStorage.getItem("ps_intro_seen") === "1") {
-      overlay.remove();
-      return;
+  // Clean, realistic top-view SVG vehicle silhouettes
+  function topViewVehicle(cat, status) {
+    if (status === "AVAILABLE") {
+      if (cat === "EV_CHARGING") {
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#16a34a" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`;
+      }
+      if (cat === "ACCESSIBLE_CAR") {
+        return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#16a34a" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 8v5h4l2 4.5"/><path d="M9.5 11.5a5 5 0 1 0 6 7"/></svg>`;
+      }
+      return "";
     }
-    const dismiss = () => {
-      sessionStorage.setItem("ps_intro_seen", "1");
-      overlay.classList.add("hidden");
-      setTimeout(() => overlay.remove(), 500);
-    };
-    document.getElementById("introSkipBtn")?.addEventListener("click", dismiss);
-    setTimeout(dismiss, 1850);
+
+    if (status === "RESERVED") {
+      return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d97706" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><polyline points="12 7.5 12 12 15 13.8"/></svg>`;
+    }
+
+    // Occupied: realistic top-view vehicle silhouette
+    if (cat === "BIKE") {
+      return `
+        <svg viewBox="0 0 28 54" width="22" height="42" aria-hidden="true">
+          <rect x="10" y="3" width="8" height="12" rx="4" fill="#1e293b"/>
+          <rect x="10" y="39" width="8" height="12" rx="4" fill="#1e293b"/>
+          <line x1="4" y1="13" x2="24" y2="13" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="8" y="12" width="12" height="28" rx="6" fill="#0b1f3a"/>
+          <rect x="10" y="22" width="8" height="13" rx="3" fill="#334155"/>
+        </svg>`;
+    }
+
+    const bodyFill = cat === "EV_CHARGING" ? "#0b1f3a" : (cat === "ACCESSIBLE_CAR" ? "#1e3a8a" : "#334155");
+    const roofFill = cat === "EV_CHARGING" ? "#1e3a5f" : (cat === "ACCESSIBLE_CAR" ? "#2563eb" : "#475569");
+    return `
+      <svg viewBox="0 0 38 66" width="28" height="48" aria-hidden="true">
+        <rect x="1" y="11" width="4" height="11" rx="2" fill="#0f172a"/>
+        <rect x="33" y="11" width="4" height="11" rx="2" fill="#0f172a"/>
+        <rect x="1" y="44" width="4" height="11" rx="2" fill="#0f172a"/>
+        <rect x="33" y="44" width="4" height="11" rx="2" fill="#0f172a"/>
+        <rect x="4" y="3" width="30" height="60" rx="10" fill="${bodyFill}"/>
+        <rect x="7" y="15" width="24" height="10" rx="3" fill="#94a3b8" opacity="0.55"/>
+        <rect x="8" y="25" width="22" height="20" rx="4" fill="${roofFill}"/>
+        <rect x="8" y="45" width="22" height="7" rx="2.5" fill="#94a3b8" opacity="0.45"/>
+        <rect x="7" y="3.5" width="7" height="2.2" rx="1" fill="#fef08a"/>
+        <rect x="24" y="3.5" width="7" height="2.2" rx="1" fill="#fef08a"/>
+        <rect x="8" y="60.5" width="6" height="2" rx="1" fill="#ef4444"/>
+        <rect x="24" y="60.5" width="6" height="2" rx="1" fill="#ef4444"/>
+      </svg>`;
   }
 
-  /* ---------- 2. Navbar Scroll Glass + Active Spy + Mobile Drawer ---------- */
-  function initNavbar() {
-    const nav = document.getElementById("navbar");
-    const burger = document.getElementById("navBurger");
-    const drawer = document.getElementById("mobileDrawer");
-
-    const onScroll = () => {
-      nav.classList.toggle("scrolled", window.scrollY > 28);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    burger?.addEventListener("click", () => {
-      const open = drawer.classList.toggle("open");
-      burger.setAttribute("aria-expanded", String(open));
-    });
-    drawer?.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        drawer.classList.remove("open");
-        burger?.setAttribute("aria-expanded", "false");
-      });
-    });
-
-    // Active section indicator
-    const sections = ["home", "features", "how", "parking-map", "technology"]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    const links = Array.from(document.querySelectorAll(".nav-link"));
-
-    if ("IntersectionObserver" in window) {
-      const spy = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === `#${id}`));
-          }
-        });
-      }, { rootMargin: "-40% 0px -50% 0px" });
-      sections.forEach((s) => spy.observe(s));
-    }
-  }
-
-  /* ---------- 3. Scroll-Triggered Reveals ---------- */
-  function initReveals() {
-    const els = document.querySelectorAll(".reveal");
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("visible"));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    els.forEach((el) => io.observe(el));
-  }
-
-  /* ---------- 4. Animated Number Counters ---------- */
-  function animateCounter(el, target) {
+  function animateNumber(el, target) {
     if (!el) return;
     const end = Number(target) || 0;
     const start = Number(el.dataset.val || 0);
@@ -132,86 +90,46 @@
       el.textContent = String(end);
       return;
     }
-    const dur = 680;
     const t0 = performance.now();
-    function step(now) {
+    const dur = 600;
+    const tick = (now) => {
       const p = Math.min(1, (now - t0) / dur);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = String(Math.round(start + (end - start) * eased));
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
-  /* ---------- 5. How It Works Timeline Animated Car ---------- */
-  function initTimeline() {
-    const items = Array.from(document.querySelectorAll(".step-item"));
-    const car = document.getElementById("roadCar");
-    const prog = document.getElementById("roadProgress");
-    const positions = [12.5, 37.5, 62.5, 87.5];
-
-    function activate(idx) {
-      items.forEach((it, i) => it.classList.toggle("active", i === idx));
-      if (car) car.style.left = `${positions[idx]}%`;
-      if (prog) prog.style.width = `${positions[idx]}%`;
-    }
-
-    items.forEach((item, idx) => {
-      item.addEventListener("mouseenter", () => activate(idx));
-      item.addEventListener("click", () => activate(idx));
-      item.addEventListener("focus", () => activate(idx));
-    });
-
-    // Subtle auto-progression when section enters view
-    const section = document.getElementById("how");
-    let stepIdx = 0;
-    let started = false;
-    if (section && !reducedMotion && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && !started) {
-          started = true;
-          const timer = setInterval(() => {
-            stepIdx = (stepIdx + 1) % 4;
-            activate(stepIdx);
-            if (stepIdx === 3) clearInterval(timer);
-          }, 1500);
-        }
-      }, { threshold: 0.35 });
-      io.observe(section);
-    }
-  }
-
-  /* ---------- 6. Interactive Anonymous Parking Map Preview ---------- */
-  function showSlotTooltip(e, slot) {
+  function showTooltip(e, slot) {
     if (!tooltip) return;
     tooltip.innerHTML = `
-      <div class="tt-top">
-        <span class="tt-id">${esc(slot.id)}</span>
-        <span class="tt-status ${esc(slot.status)}">${esc(slot.status)}</span>
+      <div class="tt-head">
+        <span>${esc(slot.id)}</span>
+        <span>${esc(slot.status)}</span>
       </div>
-      <div class="tt-row"><span>Category</span><strong>${esc(catLabel(slot.category))}</strong></div>
-      <div class="tt-row"><span>Distance</span><strong class="mono">${slot.distanceFromEntrance ?? "-"}m</strong></div>
-      <div class="tt-row"><span>Rate</span><strong class="mono">${esc(catRate(slot.category))}</strong></div>
+      <div class="tt-row"><span>Category</span><strong>${esc(categoryName(slot.category))}</strong></div>
+      <div class="tt-row"><span>Rate</span><strong>${esc(rateForCategory(slot.category))}</strong></div>
     `;
     tooltip.style.left = `${e.clientX}px`;
     tooltip.style.top = `${e.clientY}px`;
     tooltip.classList.add("show");
   }
 
-  function hideSlotTooltip() {
+  function hideTooltip() {
     tooltip?.classList.remove("show");
   }
 
-  function renderMapPreview() {
-    const lotEl = document.getElementById("previewMapLot");
-    if (!lotEl) return;
-    const slots = lastAvailability?.slots || [];
+  function renderMap() {
+    const surface = document.getElementById("lotSurface");
+    if (!surface) return;
+    const slots = availability?.slots || [];
     if (!slots.length) {
-      lotEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:44px 16px;font-size:13.5px;">Waiting for live parking bay data from backend…</div>`;
+      surface.innerHTML = `<div style="text-align:center;padding:48px 16px;color:#64748b;font-size:14px;">Loading parking layout…</div>`;
       return;
     }
 
-    const isDemo6 = lastAvailability.activeConfig === "demo6";
+    const isDemo6 = availability.activeConfig === "demo6";
     const zones = {};
     slots.forEach((s) => {
       if (!zones[s.zone]) zones[s.zone] = [];
@@ -220,142 +138,157 @@
 
     const zoneKeys = Object.keys(zones).sort();
     let html = `
-      <div class="map-gate-bar">
-        <span>↓ Entrance</span>
-        <span>${esc(lastAvailability.lotName || "Park-Smart Plaza")}</span>
+      <div class="gate-strip">
+        <span>↓ Entry</span>
+        <span>${esc(availability.lotName || "Park-Smart Facility")}</span>
         <span>Exit ↑</span>
       </div>
     `;
 
     zoneKeys.forEach((z, idx) => {
       const zSlots = zones[z];
+      const freeCount = zSlots.filter((x) => x.status === "AVAILABLE").length;
       html += `
         <div>
-          <div class="map-zone-lbl">Zone ${esc(z)} · ${esc(catLabel(zSlots[0].category))}</div>
-          <div class="map-row-grid ${isDemo6 ? "demo6" : ""}">
+          <div class="zone-title">
+            <span>Zone ${esc(z)} · ${esc(categoryName(zSlots[0].category))}</span>
+            <span>${freeCount} of ${zSlots.length} available</span>
+          </div>
+          <div class="slot-row ${isDemo6 ? "demo6" : ""}">
             ${zSlots.map((s) => {
-              const dim = mapFilter !== "ALL" && s.category !== mapFilter ? "dimmed" : "";
+              const dim = activeFilter !== "ALL" && s.category !== activeFilter ? "dimmed" : "";
+              const lbl = s.status === "AVAILABLE" ? "Open" : (s.status === "RESERVED" ? "Reserved" : "Occupied");
               return `
-                <button type="button" class="map-slot ${esc(s.status)} ${dim}"
-                        data-slot-id="${esc(s.id)}"
-                        aria-label="Slot ${esc(s.id)}, ${esc(catLabel(s.category))}, ${esc(s.status)}">
-                  <span class="map-slot-id">${esc(s.id)}</span>
-                  <span class="map-slot-cat">${esc(catShort(s.category))}</span>
+                <button type="button" class="bay ${esc(s.status)} ${dim}"
+                        data-slot="${esc(s.id)}"
+                        aria-label="Slot ${esc(s.id)}, ${esc(categoryName(s.category))}, ${esc(lbl)}">
+                  <span class="bay-id">${esc(s.id)}</span>
+                  <span class="bay-graphic">${topViewVehicle(s.category, s.status)}</span>
+                  <span class="bay-tag">${esc(lbl)}</span>
                 </button>
               `;
             }).join("")}
           </div>
         </div>
       `;
-      if (idx < zoneKeys.length - 1) {
-        html += `<div class="map-aisle">← DRIVE AISLE →</div>`;
+      if (idx === 0 || idx === 2 || (isDemo6 && idx === 0)) {
+        html += `<div class="drive-lane"><span>← Driving Lane</span><span>→</span></div>`;
       }
     });
 
-    lotEl.innerHTML = html;
-    lotEl.querySelectorAll(".map-slot").forEach((btn) => {
-      const slot = slots.find((x) => x.id === btn.dataset.slotId);
+    surface.innerHTML = html;
+    surface.querySelectorAll(".bay").forEach((btn) => {
+      const slot = slots.find((x) => x.id === btn.dataset.slot);
       if (!slot) return;
-      btn.addEventListener("pointermove", (e) => showSlotTooltip(e, slot));
-      btn.addEventListener("pointerleave", hideSlotTooltip);
-      btn.addEventListener("focus", (e) => {
+      btn.addEventListener("pointermove", (e) => showTooltip(e, slot));
+      btn.addEventListener("pointerleave", hideTooltip);
+      btn.addEventListener("focus", () => {
         const r = btn.getBoundingClientRect();
-        showSlotTooltip({ clientX: r.left + r.width / 2, clientY: r.top }, slot);
+        showTooltip({ clientX: r.left + r.width / 2, clientY: r.top }, slot);
       });
-      btn.addEventListener("blur", hideSlotTooltip);
+      btn.addEventListener("blur", hideTooltip);
     });
   }
 
-  function initMapControls() {
-    const stage = document.getElementById("previewMapStage");
-    document.querySelectorAll("[data-map-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-map-filter]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        mapFilter = btn.dataset.mapFilter;
-        renderMapPreview();
-      });
-    });
-
-    const viewBtn = document.getElementById("mapViewToggleBtn");
-    viewBtn?.addEventListener("click", () => {
-      mapMode = mapMode === "isometric" ? "topdown" : "isometric";
-      stage.classList.toggle("isometric", mapMode === "isometric");
-      stage.classList.toggle("topdown", mapMode === "topdown");
-      viewBtn.textContent = mapMode === "isometric" ? "Top-Down" : "Isometric";
-    });
-
-    const applyZoom = () => stage?.style.setProperty("--map-zoom", String(mapZoom.toFixed(2)));
-    document.getElementById("mapZoomInBtn")?.addEventListener("click", () => { mapZoom = Math.min(1.4, mapZoom + 0.15); applyZoom(); });
-    document.getElementById("mapZoomOutBtn")?.addEventListener("click", () => { mapZoom = Math.max(0.65, mapZoom - 0.15); applyZoom(); });
-    document.getElementById("mapZoomResetBtn")?.addEventListener("click", () => { mapZoom = 1; applyZoom(); });
+  function renderRates() {
+    const r = pricing?.ratesPerHour || {};
+    const sym = pricing?.symbol || "₹";
+    document.getElementById("rateBike").innerHTML = `${esc(sym)}${r.BIKE ?? 10}<span>/hr</span>`;
+    document.getElementById("rateCar").innerHTML = `${esc(sym)}${r.CAR ?? 30}<span>/hr</span>`;
+    document.getElementById("rateEv").innerHTML = `${esc(sym)}${r.EV ?? 40}<span>/hr</span>`;
+    document.getElementById("rateAcc").innerHTML = `${esc(sym)}${r.ACCESSIBLE_CAR ?? 30}<span>/hr</span>`;
   }
 
-  /* ---------- 7. Pricing Renderer ---------- */
-  function renderPricing() {
-    const rates = lastPricing?.ratesPerHour || {};
-    const sym = lastPricing?.symbol || "₹";
-    const bikeEl = document.getElementById("rateBike");
-    const carEl = document.getElementById("rateCar");
-    const evEl = document.getElementById("rateEv");
-    const accEl = document.getElementById("rateAcc");
-    if (bikeEl) bikeEl.innerHTML = `${esc(sym)}${rates.BIKE ?? 10} <span>/ hr</span>`;
-    if (carEl) carEl.innerHTML = `${esc(sym)}${rates.CAR ?? 30} <span>/ hr</span>`;
-    if (evEl) evEl.innerHTML = `${esc(sym)}${rates.EV ?? 40} <span>/ hr</span>`;
-    if (accEl) accEl.innerHTML = `${esc(sym)}${rates.ACCESSIBLE_CAR ?? 30} <span>/ hr</span>`;
-  }
-
-  /* ---------- 8. Fetch Real Backend Data (with Skeleton + Cold-Start Retry) ---------- */
-  async function fetchLiveData() {
-    const conn = document.getElementById("statsConn");
+  async function loadData() {
     try {
       const [availRes, priceRes] = await Promise.all([
         fetch("/api/public/availability", { cache: "no-store" }),
         fetch("/api/public/pricing", { cache: "no-store" }),
       ]);
-      if (!availRes.ok) throw new Error(`HTTP ${availRes.status}`);
-      lastAvailability = await availRes.json();
-      if (priceRes.ok) lastPricing = await priceRes.json();
-
-      animateCounter(document.getElementById("statTotal"), lastAvailability.totalSlots);
-      animateCounter(document.getElementById("statAvail"), lastAvailability.availableSlots);
-      animateCounter(document.getElementById("statOcc"), lastAvailability.occupiedSlots);
-      animateCounter(document.getElementById("statRes"), lastAvailability.reservedSlots);
-
-      if (conn) {
-        conn.className = "stats-conn online";
-        conn.innerHTML = `<span class="live-dot"></span> Live · ${esc(lastAvailability.lotName || "Connected")}`;
+      if (availRes.ok) {
+        availability = await availRes.json();
+        animateNumber(document.getElementById("countTotal"), availability.totalSlots);
+        animateNumber(document.getElementById("countAvailable"), availability.availableSlots);
+        animateNumber(document.getElementById("countOccupied"), availability.occupiedSlots);
+        animateNumber(document.getElementById("countReserved"), availability.reservedSlots);
       }
-
-      const heroBadge = document.getElementById("hero3DBadge");
-      if (heroBadge) heroBadge.textContent = "Live backend synced · Hover a slot";
-
-      renderPricing();
-      renderMapPreview();
-      hero3D?.updateData(lastAvailability.slots, lastPricing);
-    } catch (err) {
-      if (conn) {
-        conn.className = "stats-conn error";
-        conn.innerHTML = `Backend waking up (Render cold start) <button type="button" class="retry-btn" id="statsRetryBtn">Retry</button>`;
-        document.getElementById("statsRetryBtn")?.addEventListener("click", fetchLiveData);
+      if (priceRes.ok) {
+        pricing = await priceRes.json();
+        renderRates();
       }
-      const heroBadge = document.getElementById("hero3DBadge");
-      if (heroBadge) heroBadge.textContent = "Illustrative 3D preview · Reconnecting…";
+      renderMap();
+    } catch (_) {
+      renderMap();
     }
   }
 
-  /* ---------- Bootstrap ---------- */
   document.addEventListener("DOMContentLoaded", () => {
-    initIntro();
-    initNavbar();
-    initReveals();
-    initTimeline();
-    initMapControls();
+    // Navbar scroll border
+    const nav = document.getElementById("navbar");
+    const onScroll = () => nav?.classList.toggle("scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
 
-    hero3D = LandingHero3D.create(document.getElementById("hero3DCanvas"), tooltip);
-    fetchLiveData();
+    // Mobile drawer
+    const burger = document.getElementById("navBurger");
+    const menu = document.getElementById("mobileMenu");
+    burger?.addEventListener("click", () => {
+      const open = menu.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+    });
+    menu?.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        menu.classList.remove("open");
+        burger?.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Gentle fade-in reveals
+    const fades = document.querySelectorAll(".fade-in");
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      fades.forEach((f) => f.classList.add("visible"));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      fades.forEach((f) => io.observe(f));
+    }
+
+    // Category filters
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderMap();
+      });
+    });
+
+    // Zoom & Fullscreen controls
+    const wrap = document.getElementById("mapScaleWrap");
+    const applyZoom = () => { if (wrap) wrap.style.transform = `scale(${zoom.toFixed(2)})`; };
+    document.getElementById("zoomInBtn")?.addEventListener("click", () => { zoom = Math.min(1.25, zoom + 0.1); applyZoom(); });
+    document.getElementById("zoomOutBtn")?.addEventListener("click", () => { zoom = Math.max(0.75, zoom - 0.1); applyZoom(); });
+    document.getElementById("zoomResetBtn")?.addEventListener("click", () => { zoom = 1; applyZoom(); });
+
+    const card = document.getElementById("mapCard");
+    const fsBtn = document.getElementById("fullscreenBtn");
+    fsBtn?.addEventListener("click", () => {
+      if (!document.fullscreenElement) card?.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (fsBtn) fsBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+    });
+
+    loadData();
     setInterval(() => {
-      if (!document.hidden) fetchLiveData();
+      if (!document.hidden) loadData();
     }, 15000);
   });
 })();
