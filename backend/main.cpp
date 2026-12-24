@@ -130,6 +130,9 @@ int main(int argc, char* argv[]) {
         svr.Get("/register", [frontendDir](const httplib::Request&, httplib::Response& res) {
             serveHtmlFile(frontendDir + "/auth.html", res);
         });
+        svr.Get("/dashboard", [](const httplib::Request&, httplib::Response& res) {
+            res.set_redirect("/login", 302);
+        });
         svr.Get("/user", [](const httplib::Request&, httplib::Response& res) {
             res.set_redirect("/user/dashboard", 302);
         });

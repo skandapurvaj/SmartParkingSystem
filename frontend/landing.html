@@ -3,546 +3,646 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Park-Smart 2.0 — Smarter Parking. Seamless Experience.</title>
+  <title>Park-Smart — Find Your Spot. Skip the Search.</title>
+  <meta name="description" content="Smart Parking Slot Allocation System powered by C++17 custom data structures, real-time availability, interactive 3D parking maps, and advance reservations." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="/assets/three.min.js"></script>
-  <script src="/assets/OrbitControls.js"></script>
-  <style>
-    :root {
-      --bg: #050a14;
-      --surface: rgba(13, 22, 41, 0.72);
-      --surface-solid: #0d1629;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hi: rgba(59, 130, 246, 0.45);
-      --text: #f8fafc;
-      --text-2: #cbd5e1;
-      --muted: #94a3b8;
-      --blue: #3b82f6;
-      --cyan: #22d3ee;
-      --green: #10b981;
-      --red: #f87171;
-      --amber: #fbbf24;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 75% -5%, rgba(37, 99, 235, 0.30), transparent 60%),
-        radial-gradient(ellipse 60% 45% at 10% 18%, rgba(34, 211, 238, 0.14), transparent 55%),
-        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
-      color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 20px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600;
-      cursor: pointer; border: 1px solid transparent; transition: all 0.18s ease; white-space: nowrap;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff;
-      box-shadow: 0 8px 26px rgba(37, 99, 235, 0.38);
-    }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(37, 99, 235, 0.5); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      color: #f8fafc;
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.32); }
-    .btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 9px; }
-    .btn-lg { padding: 14px 28px; font-size: 15px; border-radius: 12px; }
-
-    /* Nav */
-    .nav {
-      position: sticky; top: 0; z-index: 60;
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      background: rgba(5, 10, 20, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 70px; gap: 20px;
-    }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 18px; letter-spacing: -0.025em; }
-    .brand-mark {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #22d3ee);
-      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 17px;
-      box-shadow: 0 0 22px rgba(37, 99, 235, 0.55);
-    }
-    .brand-ver { color: var(--cyan); font-weight: 700; font-size: 13px; padding: 2px 7px; border-radius: 6px; background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.25); margin-left: 2px; }
-    .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a { font-size: 13.5px; font-weight: 500; color: var(--text-2); transition: color 0.15s; }
-    .nav-links a:hover { color: #fff; }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    /* Hero */
-    .hero { padding: 66px 0 56px; }
-    .hero-grid {
-      display: grid; grid-template-columns: 1fr 1.12fr; gap: 46px; align-items: center;
-    }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 6px 14px; border-radius: 99px;
-      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3);
-      color: #93c5fd; font-size: 12.5px; font-weight: 600; margin-bottom: 22px;
-    }
-    .pulse {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
-    }
-    .hero h1 {
-      font-size: clamp(38px, 5.2vw, 62px);
-      line-height: 1.03; font-weight: 900; letter-spacing: -0.04em;
-      margin: 0 0 20px;
-    }
-    .grad-text {
-      background: linear-gradient(125deg, #60a5fa 0%, #22d3ee 55%, #34d399 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-desc {
-      font-size: 16.5px; color: var(--text-2); max-width: 500px; margin: 0 0 30px; line-height: 1.65;
-    }
-    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
-    .hero-trust {
-      display: flex; gap: 24px; flex-wrap: wrap;
-      padding-top: 22px; border-top: 1px solid var(--border);
-      font-size: 12.5px; font-weight: 500; color: var(--muted);
-    }
-    .hero-trust span { display: inline-flex; align-items: center; gap: 7px; }
-    .hero-trust svg { width: 15px; height: 15px; color: var(--green); }
-
-    /* 3D Showcase Frame */
-    .stage-wrap {
-      position: relative; border-radius: 22px; overflow: hidden;
-      border: 1px solid rgba(96, 165, 250, 0.32);
-      background: #0d182e;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.04) inset;
-    }
-    .stage-canvas { width: 100%; height: 430px; display: block; }
-    .stage-hud-top {
-      position: absolute; top: 14px; left: 14px; right: 14px;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 4;
-    }
-    .hud-chip {
-      pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 99px;
-      background: rgba(5, 10, 20, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 11.5px; font-weight: 600; color: #e2e8f0;
-    }
-    .hud-btns { display: flex; gap: 6px; pointer-events: auto; }
-    .hud-btn {
-      padding: 5px 10px; border-radius: 8px;
-      background: rgba(5, 10, 20, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .hud-btn:hover { background: rgba(37, 99, 235, 0.55); border-color: rgba(96, 165, 250, 0.5); }
-    .stage-hud-bottom {
-      position: absolute; bottom: 14px; left: 14px; right: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 14px; border-radius: 14px;
-      background: rgba(5, 10, 20, 0.80); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      font-size: 12px; z-index: 4;
-    }
-    .hud-stats { display: flex; gap: 16px; flex-wrap: wrap; }
-    .hud-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-
-    /* Sections */
-    .section { padding: 78px 0; }
-    .section-head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
-    .section-kicker {
-      font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--cyan); margin-bottom: 10px; display: block;
-    }
-    .section-head h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; }
-    .section-head p { color: var(--muted); font-size: 15.5px; margin: 0; }
-
-    /* Availability */
-    .kpi-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .glass-card {
-      background: var(--surface); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-    .glass-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-num { font-size: 40px; font-weight: 900; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin: 6px 0 4px; line-height: 1; }
-    .kpi-sub { font-size: 12.5px; color: var(--muted); }
-
-    .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    .bar-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(148,163,184,0.16); overflow: hidden; margin-top: 12px; }
-    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #22d3ee); transition: width 0.5s ease; }
-
-    /* Steps */
-    .steps-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-    .step-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 18px;
-    }
-    .step-badge {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(34,211,238,0.22));
-      border: 1px solid rgba(96,165,250,0.35);
-      display: grid; place-items: center; color: #93c5fd; font-weight: 800; font-size: 14px; margin-bottom: 16px;
-    }
-    .step-card h3 { margin: 0 0 7px; font-size: 15px; font-weight: 700; }
-    .step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
-
-    /* Bento Features */
-    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .icon-box {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; margin-bottom: 16px;
-      background: linear-gradient(135deg, rgba(37,99,235,0.22), rgba(34,211,238,0.16));
-      border: 1px solid rgba(96,165,250,0.28); color: #60a5fa;
-    }
-    .icon-box svg { width: 21px; height: 21px; }
-    .feat-grid h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
-    .feat-grid p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
-
-    /* Pricing */
-    .price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    .price-card { text-align: left; }
-    .price-card.featured {
-      border-color: rgba(34, 211, 238, 0.45);
-      background: linear-gradient(180deg, rgba(14,165,233,0.14), rgba(13,22,41,0.85));
-    }
-    .price-val { font-size: 36px; font-weight: 900; letter-spacing: -0.03em; margin: 12px 0 6px; }
-    .price-unit { font-size: 14px; font-weight: 500; color: var(--muted); }
-
-    /* ADS Stack Strip */
-    .ads-strip {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px;
-    }
-    .ads-pill {
-      padding: 8px 15px; border-radius: 99px;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
-      font-size: 12.5px; font-weight: 600; color: var(--text-2);
-    }
-
-    /* CTA Band */
-    .cta-band {
-      border-radius: 26px; padding: 54px 36px; text-align: center;
-      background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(6,182,212,0.18));
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      box-shadow: 0 24px 70px rgba(0,0,0,0.45);
-    }
-    .cta-band h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; margin: 0 0 12px; letter-spacing: -0.03em; }
-    .cta-band p { color: #dbeafe; margin: 0 auto 26px; max-width: 520px; font-size: 15.5px; }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border); margin-top: 56px; padding: 38px 0;
-      background: rgba(4, 8, 16, 0.9);
-    }
-    .footer-inner {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;
-      font-size: 13px; color: var(--muted);
-    }
-    .footer-links { display: flex; gap: 22px; flex-wrap: wrap; }
-    .footer-links a:hover { color: #fff; }
-
-    .badge-free {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
-      background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
-    }
-    .badge-full {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
-      background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3);
-    }
-
-    @media (max-width: 1020px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .kpi-band, .cat-grid, .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .nav-links { display: none; }
-    }
-    @media (max-width: 600px) {
-      .kpi-band, .cat-grid, .price-grid, .steps-grid, .feat-grid { grid-template-columns: 1fr; }
-      .stage-canvas { height: 320px; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/landing.css" />
+  <script src="/assets/three.min.js" defer></script>
+  <script src="/js/landing_hero3d.js" defer></script>
+  <script src="/js/landing.js" defer></script>
 </head>
 <body>
-  <!-- Sticky Navigation -->
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="#home" class="brand">
-        <span class="brand-mark">P</span>
-        <span>Park-Smart</span>
-        <span class="brand-ver">2.0</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#availability">Live Availability</a>
-        <a href="#how">How It Works</a>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="/login" class="btn btn-ghost btn-sm">Sign In</a>
-        <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+  <!-- ==================== CINEMATIC INTRO (<= 2s, once/session) ==================== -->
+  <div class="intro-overlay" id="introOverlay" aria-hidden="true">
+    <div class="intro-stage">
+      <div class="intro-headlights">
+        <span class="headlight-beam left"></span>
+        <span class="headlight-beam right"></span>
+        <span class="headlight-dot left"></span>
+        <span class="headlight-dot right"></span>
       </div>
+      <div class="intro-logo">
+        <div class="intro-logo-mark">P</div>
+        <div class="intro-logo-text">Park-Smart</div>
+        <div class="intro-scanline"></div>
+      </div>
+      <div class="intro-road"></div>
+    </div>
+    <button type="button" class="intro-skip" id="introSkipBtn">Skip intro</button>
+  </div>
+
+  <!-- ==================== FLOATING NAVIGATION BAR ==================== -->
+  <header class="nav" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="Park-Smart Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 18.5V5.5h5.2a4.1 4.1 0 0 1 0 8.2H7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17.5" cy="17.5" r="2" fill="#E0F2FE"/>
+          </svg>
+        </span>
+        <span>Park-Smart</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how" class="nav-link">How It Works</a>
+        <a href="#parking-map" class="nav-link">Parking Map</a>
+        <a href="#technology" class="nav-link">Technology</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="btn btn-ghost">Login</a>
+        <a href="/register" class="btn btn-primary btn-sm">
+          Get Started
+          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+
+      <button type="button" class="nav-burger" id="navBurger" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </header>
 
-  <!-- Hero -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#home" class="m-link">Home</a>
+    <a href="#features" class="m-link">Features</a>
+    <a href="#how" class="m-link">How It Works</a>
+    <a href="#parking-map" class="m-link">Parking Map</a>
+    <a href="#technology" class="m-link">Technology</a>
+    <div class="mobile-drawer-actions">
+      <a href="/login" class="btn btn-secondary">Login</a>
+      <a href="/register" class="btn btn-primary">Get Started</a>
+    </div>
+  </div>
+
+  <!-- ==================== HERO SECTION ==================== -->
   <section class="hero" id="home">
+    <div class="hero-bg-grid" aria-hidden="true"></div>
+    <div class="hero-bg-glow" aria-hidden="true"></div>
+
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow"><span class="pulse"></span> Live C++17 Allocation Engine</div>
-        <h1>Smarter Parking.<br /><span class="grad-text">Seamless Experience.</span></h1>
-        <p class="hero-desc">
-          Find, reserve, and check out of parking bays in seconds. Powered by custom C++ Hash Tables,
-          FIFO Linked-List Queues, and Binary Min-Heap Priority Queues — visualized live in interactive 3D.
+        <div class="status-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Smart Parking Management System</span>
+        </div>
+        <h1>
+          Find Your Spot.
+          <span class="accent-line">Skip the Search.</span>
+        </h1>
+        <p class="hero-sub">
+          Check parking availability, reserve a space and manage your parking experience in one place.
         </p>
         <div class="hero-cta">
-          <a href="/register" class="btn btn-primary btn-lg">Create Free Account →</a>
-          <a href="/login" class="btn btn-ghost btn-lg">Sign In</a>
-        </div>
-        <div class="hero-trust">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Argon2id Security</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Live 3D WebGL Map</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> QR-Verified Receipts</span>
+          <a href="/register" class="btn btn-primary btn-lg">
+            Explore Parking
+            <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#parking-map" class="btn btn-secondary btn-lg">View Live Map</a>
         </div>
       </div>
 
-      <div class="stage-wrap">
-        <div class="stage-hud-top">
-          <span class="hud-chip"><span class="pulse"></span> Live 3D Lot</span>
-          <div class="hud-btns">
-            <button type="button" class="hud-btn" id="heroOrbitBtn">3D</button>
-            <button type="button" class="hud-btn" id="heroTopBtn">Top</button>
-            <button type="button" class="hud-btn" id="heroResetBtn">Reset</button>
-          </div>
-        </div>
-        <div class="stage-canvas" id="heroMap3D"></div>
-        <div class="stage-hud-bottom">
-          <div class="hud-stats">
-            <span><i class="hud-dot" style="background:var(--green);"></i><strong id="hudAvail">--</strong> Free</span>
-            <span><i class="hud-dot" style="background:var(--red);"></i><strong id="hudOcc">--</strong> Occupied</span>
-            <span><i class="hud-dot" style="background:var(--amber);"></i><strong id="hudRes">--</strong> Reserved</span>
-          </div>
-          <span style="color:var(--muted);font-size:11px;">Drag to rotate · Scroll to zoom</span>
-        </div>
+      <div class="hero-3d-wrap">
+        <div class="hero-3d-canvas" id="hero3DCanvas" aria-label="Interactive 3D Isometric Parking Environment"></div>
+        <span class="hero-3d-badge" id="hero3DBadge">Illustrative 3D preview · Hover a slot</span>
       </div>
     </div>
+
+    <a href="#availability" class="scroll-cue" aria-label="Scroll to live availability">
+      <span class="scroll-mouse"><span></span></span>
+      <span>Scroll</span>
+    </a>
   </section>
 
-  <!-- Live Anonymous Availability -->
-  <section class="section" id="availability">
+  <!-- ==================== LIVE PARKING AVAILABILITY ==================== -->
+  <section class="stats-section" id="availability" aria-label="Live Parking Availability">
     <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Real-Time Telemetry</span>
-        <h2>Live Parking Availability</h2>
-        <p id="pubLotName">Anonymous bay statistics synced directly from our C++17 backend every 10 seconds.</p>
+      <div class="stats-header">
+        <span class="kicker" style="margin:0;">Live Telemetry</span>
+        <span class="stats-conn" id="statsConn">Connecting to C++ backend…</span>
       </div>
 
-      <div class="kpi-band">
-        <div class="glass-card"><div class="kpi-label">Total Capacity</div><div class="kpi-num" id="pubTotal" style="color:#60a5fa;">--</div><div class="kpi-sub">Configured parking bays</div></div>
-        <div class="glass-card"><div class="kpi-label">Available Now</div><div class="kpi-num" id="pubAvail" style="color:var(--green);">--</div><div class="kpi-sub">Ready for instant check-in</div></div>
-        <div class="glass-card"><div class="kpi-label">Occupied</div><div class="kpi-num" id="pubOcc" style="color:var(--red);">--</div><div class="kpi-sub">Active sessions (plates hidden)</div></div>
-        <div class="glass-card"><div class="kpi-label">Reserved</div><div class="kpi-num" id="pubRes" style="color:var(--amber);">--</div><div class="kpi-sub">Confirmed holds active</div></div>
-      </div>
+      <div class="stats-strip">
+        <div class="stat-cell">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+            <span>Total Parking Slots</span>
+          </div>
+          <div class="stat-value" id="statTotal"><span class="skeleton"></span></div>
+          <div class="stat-sub">Configured lot capacity</div>
+        </div>
 
-      <div class="cat-grid" id="pubCategories"></div>
+        <div class="stat-cell">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>
+            <span>Available Slots</span>
+          </div>
+          <div class="stat-value" id="statAvail" style="color:var(--green);"><span class="skeleton"></span></div>
+          <div class="stat-sub">Open for immediate entry</div>
+        </div>
+
+        <div class="stat-cell">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/></svg>
+            <span>Occupied Slots</span>
+          </div>
+          <div class="stat-value" id="statOcc" style="color:var(--red);"><span class="skeleton"></span></div>
+          <div class="stat-sub">Active sessions (anonymous)</div>
+        </div>
+
+        <div class="stat-cell">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span>Reserved Slots</span>
+          </div>
+          <div class="stat-value" id="statRes" style="color:var(--amber);"><span class="skeleton"></span></div>
+          <div class="stat-sub">Active advance holds</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- How It Works -->
-  <section class="section" id="how">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Simple Flow</span>
-        <h2>How Park-Smart Works</h2>
-        <p>From arrival to QR-verified digital receipt in five effortless steps.</p>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card"><div class="step-badge">01</div><h3>Create Account</h3><p>Sign up securely in seconds with Argon2id-protected credentials.</p></div>
-        <div class="step-card"><div class="step-badge">02</div><h3>Check Live Map</h3><p>Inspect real-time compatible bays on the interactive 3D plaza.</p></div>
-        <div class="step-card"><div class="step-badge">03</div><h3>Reserve or Queue</h3><p>Book a slot ahead or join the fair FIFO / Priority queue.</p></div>
-        <div class="step-card"><div class="step-badge">04</div><h3>Park &amp; Track</h3><p>Check in at the gate and monitor duration and estimated INR fee.</p></div>
-        <div class="step-card"><div class="step-badge">05</div><h3>Pay &amp; Exit</h3><p>Complete simulated checkout and download your QR receipt.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features Bento -->
+  <!-- ==================== FEATURES BENTO GRID ==================== -->
   <section class="section" id="features">
     <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Core Capabilities</span>
-        <h2>Engineered for Speed &amp; Fairness</h2>
-        <p>A modern parking experience powered by textbook Advanced Data Structures running in C++17.</p>
-      </div>
-      <div class="feat-grid">
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-          <h3>Smart Slot Allocation</h3>
-          <p>O(1) average Hash Table duplicate lookup and nearest-distance compatible bay assignment across all four vehicle classes.</p>
-        </div>
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
-          <h3>Interactive 3D Parking Map</h3>
-          <p>Three.js plaza with procedural cars, bikes, EV charging stations, orbit controls, camera presets, and automatic 2D WebGL fallback.</p>
-        </div>
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-          <h3>Priority Min-Heap Queues</h3>
-          <p>Verified emergency and accessible vehicles receive immediate priority with strict FIFO arrival tie-breaking and category isolation.</p>
-        </div>
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <h3>Digital Reservations</h3>
-          <p>Conflict-free booking with eligibility validation, expiry countdowns, and automatic release of unfulfilled holds.</p>
-        </div>
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-          <h3>Checkout &amp; QR Receipts</h3>
-          <p>Server-calculated INR billing (waiting time is free), simulated UPI/Card/Cash checkout, and backend-verifiable QR receipts.</p>
-        </div>
-        <div class="glass-card">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <h3>Secure RBAC &amp; Audit Log</h3>
-          <p>Strict customer vs. administrator isolation, HttpOnly session cookies, CSRF verification, rate limiting, and full security auditing.</p>
-        </div>
+      <div class="section-head reveal">
+        <span class="kicker">Capabilities</span>
+        <h2>Everything You Need to Park Smarter.</h2>
+        <p>From finding a space to completing your parking session.</p>
       </div>
 
-      <div class="ads-strip">
-        <span class="ads-pill">Hash Table · Separate Chaining</span>
-        <span class="ads-pill">Singly Linked List</span>
-        <span class="ads-pill">FIFO Waiting Queue</span>
-        <span class="ads-pill">Binary Min-Heap</span>
-        <span class="ads-pill">Priority Queue</span>
-        <span class="ads-pill">Heap Sort</span>
-        <span class="ads-pill">Sliding Window Peak Hours</span>
+      <div class="bento">
+        <!-- Feature 1: Wide Card -->
+        <article class="bento-card span-7 reveal">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Smart Slot Allocation</h3>
+            <p>Automatically assign the nearest compatible parking space across cars, bikes, EVs and accessible bays without manual searching.</p>
+          </div>
+          <div class="mini-visual" aria-hidden="true">
+            <svg viewBox="0 0 460 112" width="100%">
+              <rect x="10" y="14" width="60" height="36" rx="6" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.2"/>
+              <rect x="82" y="14" width="60" height="36" rx="6" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.2"/>
+              <rect x="154" y="14" width="60" height="36" rx="6" fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="1.8"/>
+              <rect x="226" y="14" width="60" height="36" rx="6" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.2"/>
+              <rect x="298" y="14" width="60" height="36" rx="6" fill="rgba(34,197,94,0.10)" stroke="rgba(34,197,94,0.45)" stroke-width="1.2"/>
+              <rect x="370" y="14" width="76" height="36" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2"/>
+              <text x="184" y="36" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="11" font-weight="700">C03</text>
+              <text x="408" y="36" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">EV-01</text>
+              <path class="mini-alloc-path" d="M 18 92 L 184 92 L 184 52" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="18" cy="92" r="5" fill="#2563eb"/>
+              <text x="200" y="96" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">nearest compatible bay → 9m</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Feature 2 -->
+        <article class="bento-card span-5 reveal">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </div>
+            <h3>Interactive Parking Map</h3>
+            <p>Explore live availability through a clear isometric and top-down bay layout with instant status indicators.</p>
+          </div>
+          <div class="mini-visual" aria-hidden="true">
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #f59e0b;background:rgba(245,158,11,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #22c55e;background:rgba(34,197,94,0.16);"></div>
+              <div style="height:26px;border-radius:5px;border:1px solid #ef4444;background:rgba(239,68,68,0.16);"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 3 -->
+        <article class="bento-card span-4 reveal">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>Advance Reservations</h3>
+            <p>Reserve a compatible space before arriving, with automatic expiry release if unused.</p>
+          </div>
+          <div class="mini-visual mono" style="font-size:11.5px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;" aria-hidden="true">
+            <span>RES · C04</span>
+            <span style="color:var(--amber);">HOLD 29:45</span>
+          </div>
+        </article>
+
+        <!-- Feature 4 -->
+        <article class="bento-card span-4 reveal">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <h3>Automated Billing</h3>
+            <p>Calculate charges strictly from actual parked duration and configurable INR hourly rates.</p>
+          </div>
+          <div class="mini-visual mono" style="font-size:11.5px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;" aria-hidden="true">
+            <span>WAIT TIME</span>
+            <span style="color:var(--green);">₹0.00 FREE</span>
+          </div>
+        </article>
+
+        <!-- Feature 5 -->
+        <article class="bento-card span-4 reveal">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Priority Parking</h3>
+            <p>Verified emergency, accessible and reservation-priority processing via Binary Min-Heap.</p>
+          </div>
+          <div class="mini-visual mono" style="font-size:11.5px;display:flex;gap:8px;align-items:center;" aria-hidden="true">
+            <span style="color:#ef4444;">P1 EM</span>
+            <span style="color:var(--muted);">→</span>
+            <span style="color:#a78bfa;">P2 ACC</span>
+            <span style="color:var(--muted);">→</span>
+            <span style="color:var(--amber);">P3 RES</span>
+          </div>
+        </article>
+
+        <!-- Feature 6: Wide Analytics -->
+        <article class="bento-card span-12 reveal" style="grid-column:1 / -1;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:28px;">
+          <div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>Analytics Dashboard</h3>
+            <p>Monitor live utilization, peak parking hours using a fixed-size sliding window, daily arrivals, category splits and revenue trends directly from stored records.</p>
+          </div>
+          <div class="mini-visual" aria-hidden="true">
+            <svg viewBox="0 0 420 96" width="100%">
+              <polyline points="12,76 68,62 124,68 180,38 236,44 292,20 348,32 406,14" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <polygon points="12,76 68,62 124,68 180,38 236,44 292,20 348,32 406,14 406,88 12,88" fill="rgba(56,189,248,0.12)"/>
+              <line x1="12" y1="88" x2="406" y2="88" stroke="rgba(148,163,184,0.2)"/>
+              <circle cx="292" cy="20" r="4" fill="#38bdf8"/>
+            </svg>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing">
+  <!-- ==================== HOW IT WORKS TIMELINE ==================== -->
+  <section class="section alt" id="how">
     <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Transparent Rates</span>
-        <h2>Simple Hourly Pricing</h2>
-        <p>Charges apply strictly to actual parked duration. Queue waiting time is always ₹0.</p>
+      <div class="section-head reveal">
+        <span class="kicker">Workflow</span>
+        <h2>Park in Four Simple Steps.</h2>
+        <p>Guided automation from registration to receipt generation.</p>
       </div>
-      <div class="price-grid" id="pubPricingGrid">
-        <div class="glass-card price-card"><div class="kpi-label">Bike / Two-Wheeler</div><div class="price-val">₹10 <span class="price-unit">/ hr</span></div><div class="kpi-sub">Dedicated Zone D bays · Ceiling rounding</div></div>
-        <div class="glass-card price-card featured"><div class="kpi-label" style="color:var(--cyan);">Standard Car</div><div class="price-val">₹30 <span class="price-unit">/ hr</span></div><div class="kpi-sub">30 bays across Zones A–C · Nearest first</div></div>
-        <div class="glass-card price-card"><div class="kpi-label">EV Charging</div><div class="price-val">₹40 <span class="price-unit">/ hr</span></div><div class="kpi-sub">Dedicated charger pedestals in Zone E</div></div>
-        <div class="glass-card price-card"><div class="kpi-label">Accessible Car</div><div class="price-val">₹30 <span class="price-unit">/ hr</span></div><div class="kpi-sub">Entrance-side Zone F · Permit verified</div></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Final CTA -->
-  <section class="section" style="padding-top:20px;">
-    <div class="container">
-      <div class="cta-band">
-        <h2>Ready to Park Smarter?</h2>
-        <p>Create your account to reserve bays, track live queues, and explore the interactive 3D plaza.</p>
-        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-          <a href="/register" class="btn btn-primary btn-lg">Get Started Free →</a>
-          <a href="/login" class="btn btn-ghost btn-lg">Sign In</a>
+      <div class="timeline-wrap reveal">
+        <div class="timeline-road" aria-hidden="true">
+          <div class="road-track">
+            <div class="road-progress" id="roadProgress"></div>
+            <div class="road-car" id="roadCar">
+              <svg viewBox="0 0 56 28" width="52" height="26">
+                <rect x="4" y="8" width="48" height="14" rx="6" fill="#2563eb"/>
+                <path d="M14 9l6-6h16l6 6z" fill="#38bdf8"/>
+                <circle cx="15" cy="22" r="4" fill="#0b1018" stroke="#94a3b8" stroke-width="1.5"/>
+                <circle cx="41" cy="22" r="4" fill="#0b1018" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="49" y="12" width="4" height="4" rx="1" fill="#fef08a"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item active" tabindex="0">
+            <span class="step-num">STEP 01</span>
+            <h3>Enter Vehicle Details</h3>
+            <p>Provide your registration number and vehicle category.</p>
+          </div>
+          <div class="step-item" tabindex="0">
+            <span class="step-num">STEP 02</span>
+            <h3>Find Your Space</h3>
+            <p>The system identifies a compatible available slot.</p>
+          </div>
+          <div class="step-item" tabindex="0">
+            <span class="step-num">STEP 03</span>
+            <h3>Park Your Vehicle</h3>
+            <p>Follow the parking map to your allocated space.</p>
+          </div>
+          <div class="step-item" tabindex="0">
+            <span class="step-num">STEP 04</span>
+            <h3>Complete Your Exit</h3>
+            <p>Calculate your parking charges and generate your receipt.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <footer>
-    <div class="container footer-inner">
-      <div class="brand" style="font-size:15px;">
-        <span class="brand-mark" style="width:28px;height:28px;font-size:14px;">P</span>
-        <span>Park-Smart 2.0</span>
+  <!-- ==================== INTERACTIVE PARKING MAP PREVIEW ==================== -->
+  <section class="section" id="parking-map">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Live Map Preview</span>
+        <h2>See Your Space Before You Arrive.</h2>
+        <p>Anonymous real-time slot availability synced from the backend. No personal or registration data is exposed publicly.</p>
       </div>
-      <div class="footer-links">
-        <a href="#availability">Availability</a>
-        <a href="#how">How It Works</a>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="/login">Sign In</a>
-        <a href="/register">Register</a>
+
+      <div class="map-shell reveal">
+        <div class="map-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter slots by vehicle category">
+            <button type="button" class="pill-btn active" data-map-filter="ALL">All Bays</button>
+            <button type="button" class="pill-btn" data-map-filter="STANDARD_CAR">Standard Car</button>
+            <button type="button" class="pill-btn" data-map-filter="BIKE">Two-Wheeler</button>
+            <button type="button" class="pill-btn" data-map-filter="EV_CHARGING">EV Charging</button>
+            <button type="button" class="pill-btn" data-map-filter="ACCESSIBLE_CAR">Accessible</button>
+          </div>
+
+          <div class="map-controls">
+            <button type="button" class="ctrl-btn" id="mapViewToggleBtn">Top-Down</button>
+            <button type="button" class="ctrl-btn" id="mapZoomOutBtn" aria-label="Zoom out">−</button>
+            <button type="button" class="ctrl-btn" id="mapZoomInBtn" aria-label="Zoom in">+</button>
+            <button type="button" class="ctrl-btn" id="mapZoomResetBtn" aria-label="Reset zoom">Reset</button>
+          </div>
+        </div>
+
+        <div class="map-viewport">
+          <div class="map-stage isometric" id="previewMapStage">
+            <div class="map-lot" id="previewMapLot"></div>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          <div class="legend" aria-label="Slot status legend">
+            <span class="legend-item"><span class="sw avail" aria-hidden="true"></span> Available</span>
+            <span class="legend-item"><span class="sw occ" aria-hidden="true"></span> Occupied</span>
+            <span class="legend-item"><span class="sw res" aria-hidden="true"></span> Reserved</span>
+          </div>
+          <a href="/dashboard" class="btn btn-primary btn-sm">
+            Open Full Parking Map
+            <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
       </div>
-      <div>© 2026 Park-Smart · Academic Simulation (no real payments)</div>
+    </div>
+  </section>
+
+  <!-- ==================== PARKING PRICING ==================== -->
+  <section class="section alt" id="pricing">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Rates</span>
+        <h2>Simple, Transparent Parking Rates.</h2>
+        <p>Live hourly pricing loaded straight from our backend configuration.</p>
+      </div>
+
+      <div class="rates-grid reveal">
+        <div class="rate-card">
+          <div class="rate-art" aria-hidden="true">
+            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="24" cy="40" r="11"/><circle cx="84" cy="40" r="11"/>
+              <path d="M24 40l16-16h24l12 16M40 24l6-9h10"/>
+            </svg>
+          </div>
+          <h3 class="rate-name">Two-Wheeler</h3>
+          <div class="rate-price" id="rateBike">₹10 <span>/ hr</span></div>
+          <p class="rate-meta">Compact bays located near the entrance gate for quick access.</p>
+        </div>
+
+        <div class="rate-card">
+          <div class="rate-art" aria-hidden="true">
+            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 36l6-12 14-8h36l16 8 14 6v8H12z"/>
+              <circle cx="30" cy="39" r="8" fill="#101722"/><circle cx="80" cy="39" r="8" fill="#101722"/>
+            </svg>
+          </div>
+          <h3 class="rate-name">Standard Car</h3>
+          <div class="rate-price" id="rateCar">₹30 <span>/ hr</span></div>
+          <p class="rate-meta">Wide bays allocated nearest to the entrance within compatible zones.</p>
+        </div>
+
+        <div class="rate-card">
+          <div class="rate-art" aria-hidden="true">
+            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 36l6-12 14-8h34l16 8 12 6v8H10z"/>
+              <circle cx="28" cy="39" r="8" fill="#101722"/><circle cx="76" cy="39" r="8" fill="#101722"/>
+              <polygon points="99,14 93,26 99,26 94,38 104,23 98,23" fill="#38BDF8" stroke="none"/>
+            </svg>
+          </div>
+          <h3 class="rate-name">Electric Vehicle</h3>
+          <div class="rate-price" id="rateEv">₹40 <span>/ hr</span></div>
+          <p class="rate-meta">Dedicated bays equipped with EV charging pedestals.</p>
+        </div>
+
+        <div class="rate-card">
+          <div class="rate-art" aria-hidden="true">
+            <svg viewBox="0 0 110 56" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="52" cy="14" r="4"/>
+              <path d="M52 18v15h14l6 11"/>
+              <path d="M46 27a12 12 0 1 0 16 14"/>
+            </svg>
+          </div>
+          <h3 class="rate-name">Accessible Car</h3>
+          <div class="rate-price" id="rateAcc">₹30 <span>/ hr</span></div>
+          <p class="rate-meta">Closest bays to the entrance for verified permit holders.</p>
+        </div>
+      </div>
+
+      <div class="rounding-note reveal">
+        <span><strong>Billing Rule:</strong> Partial hours are rounded up to the next full hour (ceiling rule, minimum 1 hour).</span>
+        <span class="mono" style="color:var(--green);">Queue waiting time = ₹0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TECHNOLOGY SHOWCASE ==================== -->
+  <section class="section" id="technology">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Architecture</span>
+        <h2>Behind the Parking Engine.</h2>
+        <p>Built with C++ and custom data structures to manage parking allocation, waiting queues and vehicle records.</p>
+      </div>
+
+      <div class="tech-grid reveal">
+        <!-- Animated Hash Table -->
+        <div class="tech-card">
+          <div class="tech-card-head">
+            <h3>Hash Table</h3>
+            <span class="cplx-tag">O(1) avg</span>
+          </div>
+          <svg viewBox="0 0 300 110" width="100%" aria-label="Hash Table Separate Chaining Illustration">
+            <rect class="ds-pulse-1" x="12" y="12" width="44" height="24" rx="5" stroke-width="1.5"/>
+            <text x="34" y="28" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">B[0]</text>
+            <line x1="56" y1="24" x2="86" y2="24" stroke="#475569" stroke-width="1.5"/>
+            <rect class="ds-pulse-2" x="86" y="12" width="76" height="24" rx="5" stroke-width="1.5"/>
+            <text x="124" y="28" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="9.5">KA01AB</text>
+            <line x1="162" y1="24" x2="188" y2="24" stroke="#475569" stroke-width="1.5"/>
+            <rect class="ds-pulse-3" x="188" y="12" width="76" height="24" rx="5" stroke-width="1.5"/>
+            <text x="226" y="28" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="9.5">MH12EF</text>
+
+            <rect x="12" y="46" width="44" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
+            <text x="34" y="62" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">B[1]</text>
+            <line x1="56" y1="58" x2="86" y2="58" stroke="#475569" stroke-width="1.5"/>
+            <rect x="86" y="46" width="76" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
+            <text x="124" y="62" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9.5">DL03GH</text>
+
+            <rect x="12" y="80" width="44" height="24" rx="5" fill="#0d1522" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+            <text x="34" y="96" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="10">B[2]</text>
+            <text x="88" y="96" fill="#64748b" font-family="JetBrains Mono" font-size="10">→ NULL</text>
+          </svg>
+        </div>
+
+        <!-- Animated FIFO Queue -->
+        <div class="tech-card">
+          <div class="tech-card-head">
+            <h3>FIFO Queue</h3>
+            <span class="cplx-tag">O(1) enq/deq</span>
+          </div>
+          <svg viewBox="0 0 300 110" width="100%" aria-label="Linked List FIFO Queue Illustration">
+            <text x="48" y="24" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="9.5" font-weight="700">FRONT</text>
+            <text x="242" y="24" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9.5" font-weight="700">REAR</text>
+            <line x1="48" y1="28" x2="48" y2="42" stroke="#22c55e" stroke-width="1.5"/>
+            <line x1="242" y1="28" x2="242" y2="42" stroke="#38bdf8" stroke-width="1.5"/>
+
+            <rect class="ds-pulse-1" x="14" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
+            <text x="48" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR07</text>
+            <line x1="82" y1="62" x2="112" y2="62" stroke="#475569" stroke-width="1.8"/>
+
+            <rect class="ds-pulse-2" x="112" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
+            <text x="146" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR08</text>
+            <line x1="180" y1="62" x2="208" y2="62" stroke="#475569" stroke-width="1.8"/>
+
+            <rect class="ds-pulse-3" x="208" y="44" width="68" height="36" rx="7" stroke-width="1.5"/>
+            <text x="242" y="66" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">CAR11</text>
+            <text x="150" y="99" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="9.5">node → next → NULL</text>
+          </svg>
+        </div>
+
+        <!-- Animated Binary Min-Heap -->
+        <div class="tech-card">
+          <div class="tech-card-head">
+            <h3>Binary Min-Heap</h3>
+            <span class="cplx-tag">O(log n)</span>
+          </div>
+          <svg viewBox="0 0 300 110" width="100%" aria-label="Binary Min-Heap Priority Tree Illustration">
+            <line x1="150" y1="26" x2="88" y2="68" stroke="#475569" stroke-width="1.6"/>
+            <line x1="150" y1="26" x2="212" y2="68" stroke="#475569" stroke-width="1.6"/>
+            <circle class="ds-pulse-1" cx="150" cy="26" r="18" stroke-width="2"/>
+            <text x="150" y="30" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10" font-weight="700">P1</text>
+            <circle class="ds-pulse-2" cx="88" cy="70" r="16" stroke-width="1.6"/>
+            <text x="88" y="74" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">P2</text>
+            <circle class="ds-pulse-3" cx="212" cy="70" r="16" stroke-width="1.6"/>
+            <text x="212" y="74" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">P3</text>
+            <text x="150" y="102" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="9.5">parent=(i-1)/2 · child=2i+1,2i+2</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="tech-tags reveal">
+        <span class="tech-tag">C++17 Backend</span>
+        <span class="tech-tag">Hash Tables</span>
+        <span class="tech-tag">FIFO Linked List Queues</span>
+        <span class="tech-tag">Binary Min-Heaps</span>
+        <span class="tech-tag">Priority Queues</span>
+        <span class="tech-tag">Heap Sort</span>
+        <span class="tech-tag">Sliding Window Algorithm</span>
+        <span class="tech-tag">REST APIs</span>
+      </div>
+
+      <div style="text-align:center;">
+        <a href="/admin/dashboard" class="btn btn-secondary btn-lg">
+          Explore Data Structures
+          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FINAL CALL-TO-ACTION ==================== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box reveal">
+        <h2>Your Next Parking Space<br />Is Waiting.</h2>
+        <p>Explore available spaces and get started with Park-Smart.</p>
+        <div class="cta-actions">
+          <a href="/register" class="btn btn-primary btn-lg">Get Started</a>
+          <a href="/dashboard" class="btn btn-secondary btn-lg">Explore Dashboard</a>
+        </div>
+        <div class="cta-car-art" aria-hidden="true">
+          <svg viewBox="0 0 680 120" width="100%">
+            <defs>
+              <linearGradient id="carSil" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
+                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+            <path d="M90 92 Q135 58 215 48 Q285 24 385 26 Q465 28 525 56 Q575 68 598 92" fill="none" stroke="url(#carSil)" stroke-width="2.5"/>
+            <line x1="60" y1="96" x2="620" y2="96" stroke="rgba(56,189,248,0.28)" stroke-width="1.5"/>
+            <ellipse cx="205" cy="94" rx="34" ry="8" fill="rgba(37,99,235,0.28)"/>
+            <ellipse cx="485" cy="94" rx="34" ry="8" fill="rgba(37,99,235,0.28)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="#home" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7.5 18.5V5.5h5.2a4.1 4.1 0 0 1 0 8.2H7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="17.5" cy="17.5" r="2" fill="#E0F2FE"/>
+              </svg>
+            </span>
+            <span>Park-Smart</span>
+          </a>
+          <p class="footer-desc">Smart Parking Slot Allocation System built with C++17, custom Advanced Data Structures, and real-time 3D web visualization.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how">How It Works</a>
+          <a href="#pricing">Rates</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="#parking-map">Parking Map</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="#technology">Technology</a>
+          <a href="/admin/dashboard">DS Visualizer</a>
+        </div>
+        <div class="footer-col">
+          <h4>Source</h4>
+          <a href="https://github.com/skandapurvaj/SmartParkingSystem" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="/login">Login</a>
+          <a href="/register">Create Account</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Park-Smart. All rights reserved.</span>
+        <span>Developed by Skanda Purvaj &amp; Team.</span>
+      </div>
     </div>
   </footer>
 
-  <script src="/js/map3d.js"></script>
-  <script>
-    const heroMap = ParkMap3D.create(document.getElementById("heroMap3D"), { previewMode: true });
-    document.getElementById("heroOrbitBtn")?.addEventListener("click", () => heroMap?.setView("perspective"));
-    document.getElementById("heroTopBtn")?.addEventListener("click", () => heroMap?.setView("top"));
-    document.getElementById("heroResetBtn")?.addEventListener("click", () => heroMap?.setView("reset"));
-
-    async function loadPublicStats() {
-      try {
-        const [availRes, priceRes] = await Promise.all([
-          fetch("/api/public/availability"),
-          fetch("/api/public/pricing")
-        ]);
-        const data = await availRes.json();
-        document.getElementById("pubLotName").textContent = `${data.lotName} · Live anonymous stats updated every 10s.`;
-        document.getElementById("pubTotal").textContent = data.totalSlots;
-        document.getElementById("pubAvail").textContent = data.availableSlots;
-        document.getElementById("pubOcc").textContent = data.occupiedSlots;
-        document.getElementById("pubRes").textContent = data.reservedSlots;
-        document.getElementById("hudAvail").textContent = data.availableSlots;
-        document.getElementById("hudOcc").textContent = data.occupiedSlots;
-        document.getElementById("hudRes").textContent = data.reservedSlots;
-
-        document.getElementById("pubCategories").innerHTML = (data.categories || []).map(c => {
-          const freePct = c.total > 0 ? Math.round((c.available / c.total) * 100) : 0;
-          return `
-            <div class="glass-card" style="padding:20px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <strong style="font-size:14.5px;">${c.label}</strong>
-                <span class="${c.available > 0 ? "badge-free" : "badge-full"}">${c.available} free</span>
-              </div>
-              <div style="font-size:12.5px;color:var(--muted);margin-top:6px;">${c.occupied} occupied · ${c.reserved} reserved · ${c.total} total</div>
-              <div class="bar-track"><div class="bar-fill" style="width:${freePct}%;"></div></div>
-            </div>
-          `;
-        }).join("");
-
-        if (heroMap) heroMap.updateSlots(data.slots || []);
-
-        const p = await priceRes.json();
-        if (p && p.ratesPerHour) {
-          const sym = p.symbol || "₹";
-          document.getElementById("pubPricingGrid").innerHTML = `
-            <div class="glass-card price-card"><div class="kpi-label">Bike / Two-Wheeler</div><div class="price-val">${sym}${p.ratesPerHour.BIKE ?? 10} <span class="price-unit">/ hr</span></div><div class="kpi-sub">Dedicated Zone D bays · Ceiling rounding</div></div>
-            <div class="glass-card price-card featured"><div class="kpi-label" style="color:var(--cyan);">Standard Car</div><div class="price-val">${sym}${p.ratesPerHour.CAR ?? 30} <span class="price-unit">/ hr</span></div><div class="kpi-sub">30 bays across Zones A–C · Nearest first</div></div>
-            <div class="glass-card price-card"><div class="kpi-label">EV Charging</div><div class="price-val">${sym}${p.ratesPerHour.EV ?? 40} <span class="price-unit">/ hr</span></div><div class="kpi-sub">Dedicated charger pedestals in Zone E</div></div>
-            <div class="glass-card price-card"><div class="kpi-label">Accessible Car</div><div class="price-val">${sym}${p.ratesPerHour.ACCESSIBLE_CAR ?? 30} <span class="price-unit">/ hr</span></div><div class="kpi-sub">Entrance-side Zone F · Permit verified</div></div>
-          `;
-        }
-      } catch (e) {
-        console.warn("Could not load public stats", e);
-      }
-    }
-    loadPublicStats();
-    setInterval(loadPublicStats, 10000);
-  </script>
+  <!-- Shared Floating Slot Tooltip -->
+  <div class="slot-tooltip" id="slotTooltip" role="tooltip"></div>
 </body>
 </html>
