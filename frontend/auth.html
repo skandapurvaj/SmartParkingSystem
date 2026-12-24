@@ -3,317 +3,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — Park-Smart 2.0</title>
+  <title>Sign In — Park-Smart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background-color: #050a14;
-      background-image:
-        radial-gradient(ellipse 70% 50% at 15% 15%, rgba(37, 99, 235, 0.28), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(34, 211, 238, 0.16), transparent 60%),
-        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
-      color: #f8fafc;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .shell {
-      width: 100%; max-width: 980px;
-      display: grid; grid-template-columns: 0.95fr 1.05fr;
-      border-radius: 24px; overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      background: #0d1629;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
-    }
-
-    .left {
-      padding: 44px 38px;
-      background: linear-gradient(155deg, #1d4ed8 0%, #0e4096 42%, #0a1428 100%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      position: relative; overflow: hidden;
-    }
-    .brand { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; }
-    .brand-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.28);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
-    }
-    .left h1 { font-size: 32px; line-height: 1.12; margin: 40px 0 14px; font-weight: 900; letter-spacing: -0.03em; }
-    .left p { color: #dbeafe; font-size: 14.5px; line-height: 1.65; margin: 0; }
-    .sec-list { display: flex; flex-direction: column; gap: 10px; margin-top: 30px; font-size: 12.5px; color: #bfdbfe; }
-    .sec-list div { display: flex; align-items: center; gap: 8px; }
-
-    .right { padding: 40px 38px; }
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      padding: 5px; border-radius: 12px;
-      background: #070d1a; border: 1px solid rgba(148,163,184,0.15);
-      margin-bottom: 24px;
-    }
-    .seg button {
-      padding: 10px; border: 0; border-radius: 9px; background: transparent;
-      color: #94a3b8; font: inherit; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; transition: all 0.16s;
-    }
-    .seg button.active {
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.38);
-    }
-
-    .msg {
-      padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
-      margin-bottom: 16px; display: none; line-height: 1.45;
-    }
-    .msg.err { display: block; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; }
-    .msg.ok { display: block; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45); color: #a7f3d0; }
-
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field.full { grid-column: 1 / -1; }
-    label { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
-      width: 100%; padding: 11px 13px; border-radius: 10px;
-      border: 1px solid rgba(148,163,184,0.22);
-      background: #070d1a; color: #f8fafc; font: inherit; font-size: 14px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.22); }
-    .pwd-wrap { position: relative; }
-    .pwd-btn {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      background: transparent; border: 0; color: #94a3b8;
-      font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px;
-    }
-    .pwd-btn:hover { color: #e2e8f0; }
-
-    .check-row {
-      display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #cbd5e1; cursor: pointer;
-    }
-    .check-row input { width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer; }
-
-    .submit-btn {
-      width: 100%; padding: 12.5px; border-radius: 11px; border: 0;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff; font: inherit; font-size: 14.5px; font-weight: 700;
-      cursor: pointer; transition: transform 0.1s, box-shadow 0.18s;
-      box-shadow: 0 8px 24px rgba(37,99,235,0.38);
-    }
-    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(37,99,235,0.52); }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .back-link { display: inline-block; margin-top: 16px; color: #60a5fa; text-decoration: none; font-size: 13px; font-weight: 600; }
-    .back-link:hover { color: #93c5fd; }
-
-    @media (max-width: 780px) {
-      .shell { grid-template-columns: 1fr; }
-      .left { display: none; }
-      .right { padding: 30px 22px; }
-      .form-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/auth.css" />
+  <script src="/js/auth.js" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <div class="left">
-      <div>
-        <a href="/" class="brand">
-          <span class="brand-mark">P</span>
-          <span>Park-Smart 2.0</span>
+  <main class="auth-layout">
+    <!-- ==================== LEFT: AUTOMOTIVE PHOTOGRAPHY ==================== -->
+    <section class="auth-media" aria-label="Park-Smart">
+      <img
+        src="/assets/auth-parking.jpg"
+        alt="Modern metallic silver car parked in a sunlit architectural parking facility"
+        class="auth-photo"
+      />
+      <div class="auth-scrim" aria-hidden="true"></div>
+
+      <a href="/" class="media-brand" aria-label="Park-Smart Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M8 18V6h4.8a3.8 3.8 0 0 1 0 7.6H8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Park-Smart</span>
+      </a>
+
+      <div class="media-caption">
+        <h2>Parking Made Simple.</h2>
+        <p>Find your space. Reserve with ease. Park with confidence.</p>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT: CLEAN WHITE AUTH FORM ==================== -->
+    <section class="auth-panel">
+      <div class="panel-top">
+        <a href="/" class="back-home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Back to Home</span>
         </a>
-        <h1>Your Parking,<br />Reimagined.</h1>
-        <p>Reserve bays, track your real-time queue position, visualize the parking plaza in 3D, and check out with QR-verified receipts.</p>
-      </div>
-      <div class="sec-list">
-        <div>✓ Argon2id memory-hard password hashing</div>
-        <div>✓ HttpOnly session cookies &amp; CSRF protection</div>
-        <div>✓ Strict USER / ADMIN role isolation</div>
-      </div>
-    </div>
-
-    <div class="right">
-      <div class="seg">
-        <button type="button" id="tabLogin" class="active">Sign In</button>
-        <button type="button" id="tabRegister">Create Account</button>
       </div>
 
-      <div id="authMsg" class="msg"></div>
+      <div class="form-center">
+        <div class="form-wrap">
+          <h1 class="auth-heading" id="authHeading">Welcome back</h1>
+          <p class="auth-sub" id="authSubtext">Sign in to manage your parking.</p>
 
-      <!-- LOGIN -->
-      <form id="loginForm" class="form-grid" style="grid-template-columns:1fr;">
-        <div class="field">
-          <label for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email" />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <div class="pwd-wrap">
-            <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:58px;" />
-            <button type="button" class="pwd-btn" data-toggle="loginPassword">SHOW</button>
+          <div class="form-alert" id="formAlert" role="alert"></div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="field">
+              <label for="loginEmail">Email address</label>
+              <div class="input-box">
+                <input type="email" id="loginEmail" name="email" placeholder="Enter your email address" autocomplete="email" required />
+              </div>
+              <span class="field-error" id="loginEmailErr"></span>
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <div class="input-box has-eye">
+                <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="eye-btn" data-target="loginPassword" aria-label="Show password"></button>
+              </div>
+              <span class="field-error" id="loginPasswordErr"></span>
+            </div>
+
+            <div class="form-row">
+              <label class="check-label">
+                <input type="checkbox" id="rememberMe" />
+                <span>Remember me</span>
+              </label>
+            </div>
+
+            <button type="submit" class="submit-btn" id="loginSubmit">
+              <span>Sign In</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form id="registerForm" class="auth-form is-hidden" novalidate>
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <div class="input-box">
+                <input type="text" id="regName" name="fullName" placeholder="Enter your full name" autocomplete="name" required />
+              </div>
+              <span class="field-error" id="regNameErr"></span>
+            </div>
+
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <div class="input-box">
+                <input type="email" id="regEmail" name="email" placeholder="Enter your email address" autocomplete="email" required />
+              </div>
+              <span class="field-error" id="regEmailErr"></span>
+            </div>
+
+            <div class="field">
+              <label for="regPassword">Password</label>
+              <div class="input-box has-eye">
+                <input type="password" id="regPassword" name="password" placeholder="Create a password" autocomplete="new-password" required />
+                <button type="button" class="eye-btn" data-target="regPassword" aria-label="Show password"></button>
+              </div>
+              <div class="strength-wrap" id="strengthWrap">
+                <div class="strength-bar">
+                  <span class="strength-seg" id="seg1"></span>
+                  <span class="strength-seg" id="seg2"></span>
+                  <span class="strength-seg" id="seg3"></span>
+                </div>
+                <div class="strength-meta">
+                  <span>At least 8 characters with a letter and a number</span>
+                  <strong id="strengthLabel"></strong>
+                </div>
+              </div>
+              <span class="field-error" id="regPasswordErr"></span>
+            </div>
+
+            <div class="field">
+              <label for="regConfirm">Confirm Password</label>
+              <div class="input-box has-eye">
+                <input type="password" id="regConfirm" name="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" required />
+                <button type="button" class="eye-btn" data-target="regConfirm" aria-label="Show password"></button>
+              </div>
+              <span class="field-error" id="regConfirmErr"></span>
+              <span class="field-ok" id="regConfirmOk">Passwords match</span>
+            </div>
+
+            <button type="button" class="optional-toggle" id="optToggle" aria-expanded="false">+ Add optional details</button>
+            <div class="optional-panel" id="optPanel">
+              <div class="optional-inner">
+                <div class="field">
+                  <label for="regPhone">Phone Number</label>
+                  <div class="input-box">
+                    <input type="tel" id="regPhone" name="phone" placeholder="+91 XXXXX XXXXX" autocomplete="tel" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="regVeh">Vehicle Registration</label>
+                  <div class="input-box">
+                    <input type="text" id="regVeh" name="vehicleRegistration" placeholder="TS09AB1234" style="text-transform:uppercase;" />
+                  </div>
+                  <span class="field-error" id="regVehErr"></span>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="regSubmit">
+              <span>Create Account</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="switch-row">
+            <span id="switchText">Don't have an account?</span>
+            <button type="button" class="switch-link" id="switchBtn">Create account</button>
           </div>
         </div>
-        <label class="check-row">
-          <input type="checkbox" id="rememberMe" />
-          <span>Keep me signed in for 7 days</span>
-        </label>
-        <button type="submit" class="submit-btn" id="loginSubmit">Sign In →</button>
-        <div style="text-align:center;">
-          <a href="/" class="back-link">← Back to Park-Smart Home</a>
-        </div>
-      </form>
-
-      <!-- REGISTER -->
-      <form id="registerForm" class="form-grid" style="display:none;">
-        <div class="field full">
-          <label for="regName">Full Name *</label>
-          <input type="text" id="regName" placeholder="e.g., Aarav Sharma" required />
-        </div>
-        <div class="field full">
-          <label for="regEmail">Email Address *</label>
-          <input type="email" id="regEmail" placeholder="aarav@example.com" required />
-        </div>
-        <div class="field">
-          <label for="regPhone">Phone (optional)</label>
-          <input type="tel" id="regPhone" placeholder="+91 98765 43210" />
-        </div>
-        <div class="field">
-          <label for="regVeh">Vehicle Reg (optional)</label>
-          <input type="text" id="regVeh" placeholder="KA01AB1234" style="text-transform:uppercase;font-family:monospace;" />
-        </div>
-        <div class="field">
-          <label for="regPassword">Password *</label>
-          <div class="pwd-wrap">
-            <input type="password" id="regPassword" placeholder="Min 8 chars (A-Z + 0-9)" required style="padding-right:54px;" />
-            <button type="button" class="pwd-btn" data-toggle="regPassword">SHOW</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="regConfirm">Confirm Password *</label>
-          <input type="password" id="regConfirm" placeholder="Repeat password" required />
-        </div>
-        <div class="field full">
-          <button type="submit" class="submit-btn" id="regSubmit">Create Account →</button>
-        </div>
-        <div class="field full" style="text-align:center;font-size:12px;color:#94a3b8;">
-          New registrations always create a standard <strong style="color:#e2e8f0;">USER</strong> account.
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    const tabLogin = document.getElementById("tabLogin");
-    const tabRegister = document.getElementById("tabRegister");
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
-    const msgBox = document.getElementById("authMsg");
-
-    function showMsg(text, ok) {
-      msgBox.className = "msg " + (ok ? "ok" : "err");
-      msgBox.textContent = text;
-    }
-
-    function setMode(mode) {
-      const isReg = mode === "register";
-      tabLogin.classList.toggle("active", !isReg);
-      tabRegister.classList.toggle("active", isReg);
-      loginForm.style.display = isReg ? "none" : "grid";
-      registerForm.style.display = isReg ? "grid" : "none";
-      msgBox.className = "msg";
-    }
-
-    if (window.location.pathname === "/register") setMode("register");
-    tabLogin.addEventListener("click", () => { setMode("login"); history.replaceState({}, "", "/login"); });
-    tabRegister.addEventListener("click", () => { setMode("register"); history.replaceState({}, "", "/register"); });
-
-    document.querySelectorAll(".pwd-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const inp = document.getElementById(btn.dataset.toggle);
-        const show = inp.type === "password";
-        inp.type = show ? "text" : "password";
-        btn.textContent = show ? "HIDE" : "SHOW";
-      });
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("loginSubmit");
-      btn.disabled = true; btn.textContent = "Signing in…";
-      try {
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("loginEmail").value.trim(),
-            password: document.getElementById("loginPassword").value,
-            rememberMe: document.getElementById("rememberMe").checked,
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showMsg(data.error || "Sign in failed. Please check your credentials.", false);
-          return;
-        }
-        if (data.csrfToken) sessionStorage.setItem("ps_csrf", data.csrfToken);
-        window.location.href = data.redirect || "/user/dashboard";
-      } catch (err) {
-        showMsg("Could not connect to server. Please try again.", false);
-      } finally {
-        btn.disabled = false; btn.textContent = "Sign In →";
-      }
-    });
-
-    registerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("regSubmit");
-      btn.disabled = true; btn.textContent = "Creating account…";
-      try {
-        const res = await fetch("/api/auth/register", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName: document.getElementById("regName").value.trim(),
-            email: document.getElementById("regEmail").value.trim(),
-            phone: document.getElementById("regPhone").value.trim(),
-            vehicleRegistration: document.getElementById("regVeh").value.trim(),
-            password: document.getElementById("regPassword").value,
-            confirmPassword: document.getElementById("regConfirm").value,
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showMsg(data.error || "Registration failed.", false);
-          return;
-        }
-        const email = document.getElementById("regEmail").value.trim();
-        setMode("login");
-        document.getElementById("loginEmail").value = email;
-        showMsg("Account created! Sign in with your password below.", true);
-      } catch (err) {
-        showMsg("Could not connect to server. Please try again.", false);
-      } finally {
-        btn.disabled = false; btn.textContent = "Create Account →";
-      }
-    });
-
-    fetch("/api/auth/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(d => {
-      if (d && d.ok && d.session) {
-        sessionStorage.setItem("ps_csrf", d.session.csrfToken || "");
-        window.location.href = d.session.role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard";
-      }
-    }).catch(() => {});
-  </script>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
