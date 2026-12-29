@@ -1,5 +1,5 @@
 /* Park-Smart Admin Console — Core SPA Controller
- * Selective enterprise enhancement preserving all C++17 REST APIs & DS Visualizer.
+ * Selective enterprise enhancement preserving all C++17 REST APIs.
  */
 (() => {
   let currentPage = "dashboard";
@@ -33,7 +33,6 @@
     reservations: "Reservations",
     history: "Parking History",
     analytics: "Analytics",
-    visualizer: "Data Structure Visualizer",
   };
 
   /* ---------- Utilities ---------- */
@@ -315,7 +314,6 @@
         case "reservations": await loadReservations(); break;
         case "history": await loadHistory(); break;
         case "analytics": await loadAnalytics(); break;
-        case "visualizer": await loadVisualizer(); break;
         case "live-vehicles": if (window.AdminExt?.loadLiveVehicles) await window.AdminExt.loadLiveVehicles(); break;
         case "users": if (window.AdminExt?.loadUsers) await window.AdminExt.loadUsers(); break;
         case "payments": if (window.AdminExt?.loadPayments) await window.AdminExt.loadPayments(); break;
@@ -1230,20 +1228,6 @@
     ParkingCharts.renderAll(payload);
   }
 
-  /* ---------- Data Structure Visualizer (100% preserved) ---------- */
-  async function loadVisualizer() {
-    const [hash, queue, heap, ops] = await Promise.all([
-      API.getHashVisualizer(),
-      API.getQueueVisualizer(),
-      API.getHeapVisualizer(),
-      API.getOperations(),
-    ]);
-    DSVisualizer.renderHashTable(hash);
-    DSVisualizer.renderQueueVisualizer(queue);
-    DSVisualizer.renderHeapVisualizer(heap, ops);
-    DSVisualizer.renderComplexity(ops);
-  }
-
   /* ---------- Perform Exit Helper ---------- */
   async function performExit(reg, openReceipt = false) {
     try {
@@ -1293,7 +1277,6 @@
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("sps_theme", next);
       if (currentPage === "analytics" && lastAnalyticsBase) renderAnalyticsWithRange();
-      if (currentPage === "visualizer") loadVisualizer();
     });
 
     document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
@@ -1579,29 +1562,6 @@
       });
     });
     document.getElementById("analyticsApplyRangeBtn")?.addEventListener("click", renderAnalyticsWithRange);
-
-    // Visualizer tabs
-    document.querySelectorAll("[data-vtab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-vtab]").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`vtab-${btn.dataset.vtab}`).classList.add("active");
-      });
-    });
-
-    document.getElementById("vizHashSearchForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const q = document.getElementById("vizHashSearchInput").value.trim();
-      const data = await API.getHashVisualizer(q);
-      DSVisualizer.renderHashTable(data, data.searchTrace);
-    });
-    document.getElementById("vizHeapCategory").addEventListener("change", (e) => {
-      DSVisualizer.renderHeapForCategory(e.target.value);
-    });
-    document.getElementById("tracePrevBtn").addEventListener("click", () => DSVisualizer.stepTrace(-1));
-    document.getElementById("traceNextBtn").addEventListener("click", () => DSVisualizer.stepTrace(1));
-    document.getElementById("tracePlayBtn").addEventListener("click", () => DSVisualizer.playTrace());
 
     // Live 1-second ticker for durations & countdowns (no extra API calls)
     setInterval(() => {
