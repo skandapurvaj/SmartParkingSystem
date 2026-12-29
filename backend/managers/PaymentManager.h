@@ -252,7 +252,7 @@ public:
         receiptJson["userId"] = userId;
         receiptJson["paymentMethod"] = method;
         receiptJson["paymentStatus"] = "SUCCESS";
-        receiptJson["brand"] = "Park-Smart 2.0";
+        receiptJson["brand"] = "Park-Smart";
 
         std::string rid = receiptJson.value("receiptId", "");
         if (!rid.empty()) receiptsById_[rid] = receiptJson;

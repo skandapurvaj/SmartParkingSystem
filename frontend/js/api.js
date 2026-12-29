@@ -93,6 +93,7 @@ const API = (() => {
     setUserStatus: (userId, active, reason) => request(`/api/admin/users/${encodeURIComponent(userId)}/status`, { method: "POST", body: JSON.stringify({ active, reason }) }),
     verifyVehicleEligibility: (payload) => request("/api/admin/vehicles/verify", { method: "POST", body: JSON.stringify(payload) }),
     getAdminPayments: (status = "ALL", search = "") => request(`/api/admin/payments?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`),
+    getAdminCheckoutPreview: (registration) => request(`/api/admin/checkout-preview?registration=${encodeURIComponent(registration)}`),
     getAuditLog: () => request("/api/admin/audit"),
 
     switchConfig: (config) => request("/api/demo/switch-config", { method: "POST", body: JSON.stringify({ config }) }),

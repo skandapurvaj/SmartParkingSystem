@@ -689,7 +689,7 @@
     });
   }
 
-  function renderExitPreview(reg) {
+  async function renderExitPreview(reg) {
     const box = document.getElementById("exitBillingPreview");
     if (!box) return;
     const slot = (currentSlotsData?.slots || []).find((s) => s.occupied && s.assignedVehicle === reg);
@@ -698,7 +698,23 @@
       return;
     }
     const v = slot.vehicle;
-    const est = computeBillEstimate(v.entryTime, v.vehicleType);
+    box.innerHTML = `<div class="billing-preview-card" style="font-size:13px;color:var(--text-muted);">Calculating billing preview from backend...</div>`;
+    let preview = null;
+    try {
+      preview = await API.getAdminCheckoutPreview(v.registrationNumber);
+    } catch (_) {
+      preview = null;
+    }
+    const fallback = computeBillEstimate(v.entryTime, v.vehicleType);
+    const parkedSec = preview ? Number(preview.durationSeconds ?? fallback.parkedSec) : fallback.parkedSec;
+    const waitSec = preview ? Number(preview.waitSeconds ?? 0) : 0;
+    const billedHours = preview ? Number(preview.billedHours ?? fallback.billedHours) : fallback.billedHours;
+    const rate = preview ? Number(preview.hourlyRate ?? fallback.rate) : fallback.rate;
+    const total = preview ? Number(preview.totalAmount ?? fallback.total) : fallback.total;
+    const sourceNote = preview
+      ? "Authoritative preview calculated by the C++ backend — does <strong>not</strong> exit the vehicle."
+      : "Offline estimate preview — final billing is verified by the C++ backend on confirmation.";
+
     box.innerHTML = `
       <div class="billing-preview-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -709,18 +725,19 @@
         <div class="receipt-row"><span>Category</span><span>${esc(catDisplayName(slot.category))}</span></div>
         <div class="receipt-row"><span>Entry Time</span><span class="mono">${esc(v.entryTimeFormatted)}</span></div>
         <div class="receipt-row"><span>Current Time</span><span class="mono">${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span></div>
-        <div class="receipt-row"><span>Live Duration</span><strong>${formatDuration(est.parkedSec)}</strong></div>
-        <div class="receipt-row"><span>Hourly Rate</span><span class="mono">${currentSymbol}${est.rate} / hr</span></div>
-        <div class="receipt-row"><span>Billable Hours (ceiling, min 1 hr)</span><span>${est.billedHours} hr</span></div>
-        <div class="receipt-row total"><span>Estimated Total</span><span>${currentSymbol}${est.total.toFixed(2)}</span></div>
-        <p style="font-size:11.5px;color:var(--text-muted);margin:8px 0 12px;">Preview only — this does <strong>not</strong> exit the vehicle. Final billing is verified by the C++ backend on confirmation.</p>
+        <div class="receipt-row"><span>Parked Duration</span><strong>${formatDuration(parkedSec)}</strong></div>
+        ${waitSec > 0 ? `<div class="receipt-row"><span>Wait Time (Free)</span><span>${formatDuration(waitSec)}</span></div>` : ""}
+        <div class="receipt-row"><span>Hourly Rate</span><span class="mono">${currentSymbol}${rate} / hr</span></div>
+        <div class="receipt-row"><span>Billable Hours (ceiling, min 1 hr)</span><span>${billedHours} hr</span></div>
+        <div class="receipt-row total"><span>Total Payable</span><span>${currentSymbol}${total.toFixed(2)}</span></div>
+        <p style="font-size:11.5px;color:var(--text-muted);margin:8px 0 12px;">${sourceNote}</p>
         <button type="button" class="btn btn-danger" style="width:100%;" id="reviewConfirmExitBtn">Review &amp; Confirm Exit</button>
       </div>
     `;
     document.getElementById("reviewConfirmExitBtn")?.addEventListener("click", () => {
       confirmAction(
         "Confirm Vehicle Exit",
-        `Process exit for <strong class="mono">${esc(v.registrationNumber)}</strong> from slot <strong class="mono">${esc(slot.id)}</strong>?<br/><br/>Estimated charge: <strong>${currentSymbol}${est.total.toFixed(2)}</strong> (${est.billedHours} hr × ${currentSymbol}${est.rate}/hr).<br/><span style="font-size:12px;color:var(--text-muted);">If a compatible vehicle is waiting in the queue, this slot will be automatically reallocated.</span>`,
+        `Process exit for <strong class="mono">${esc(v.registrationNumber)}</strong> from slot <strong class="mono">${esc(slot.id)}</strong>?<br/><br/>Estimated charge: <strong>${currentSymbol}${total.toFixed(2)}</strong> (${billedHours} hr × ${currentSymbol}${rate}/hr).<br/><span style="font-size:12px;color:var(--text-muted);">If a compatible vehicle is waiting in the queue, this slot will be automatically reallocated.</span>`,
         () => performExit(v.registrationNumber, false),
         "Complete Exit & Release Slot",
         "btn-danger"

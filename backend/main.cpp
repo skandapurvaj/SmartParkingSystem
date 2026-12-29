@@ -42,6 +42,17 @@ void serveHtmlFile(const std::string& path, httplib::Response& res) {
     res.status = 200;
     res.set_header("X-Content-Type-Options", "nosniff");
     res.set_header("X-Frame-Options", "SAMEORIGIN");
+    res.set_header("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.set_header("Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: blob:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'self'; "
+        "base-uri 'self'; "
+        "form-action 'self'");
     res.set_content(ss.str(), "text/html; charset=utf-8");
 }
 } // namespace
@@ -81,7 +92,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "========================================================\n";
-    std::cout << "  Park-Smart 2.0 — Smart Parking Allocation (C++17)     \n";
+    std::cout << "  Park-Smart — Smart Parking Allocation (C++17)         \n";
     std::cout << "  Auth: Argon2id | Custom DS: Hash, List, Queue, Heap   \n";
     std::cout << "========================================================\n";
     std::cout << "Data directory     : " << std::filesystem::absolute(dataDir).string() << "\n";
@@ -126,6 +137,18 @@ int main(int argc, char* argv[]) {
         // Clean multi-page SPA routing
         svr.Get("/", [frontendDir](const httplib::Request&, httplib::Response& res) {
             serveHtmlFile(frontendDir + "/landing.html", res);
+        });
+        svr.Get("/favicon.ico", [frontendDir](const httplib::Request&, httplib::Response& res) {
+            std::ifstream ifs(frontendDir + "/assets/favicon.svg", std::ios::in | std::ios::binary);
+            if (!ifs.is_open()) {
+                res.status = 404;
+                return;
+            }
+            std::ostringstream ss;
+            ss << ifs.rdbuf();
+            res.status = 200;
+            res.set_header("Cache-Control", "public, max-age=86400");
+            res.set_content(ss.str(), "image/svg+xml");
         });
         svr.Get("/login", [frontendDir](const httplib::Request&, httplib::Response& res) {
             serveHtmlFile(frontendDir + "/auth.html", res);

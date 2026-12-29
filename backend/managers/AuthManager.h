@@ -233,9 +233,17 @@ private:
         std::string name = (envName && *envName) ? sanitizeText(envName) : "Park-Smart Admin";
 
         if (!hasAdmin) {
+            const char* renderEnv = std::getenv("RENDER");
+            const char* prodEnv = std::getenv("PRODUCTION");
+            bool isProd = (renderEnv && *renderEnv) || (prodEnv && std::string(prodEnv) == "1");
             if (pass.empty()) {
-                // Safe local dev default only when no admin exists and env var isn't set.
-                // Must be overridden in production via ADMIN_PASSWORD env variable.
+                if (isProd) {
+                    // Never create a publicly-known default admin password in production.
+                    std::cerr << "[SECURITY WARNING] No ADMIN account exists and ADMIN_PASSWORD is not set. "
+                                 "Set ADMIN_EMAIL and ADMIN_PASSWORD in your environment variables to provision an administrator.\n";
+                    return;
+                }
+                // Local development convenience fallback ONLY (never runs on Render/production).
                 pass = "Admin@12345";
             }
             User admin;
@@ -249,7 +257,7 @@ private:
             users_.push_back(admin);
             saveUsersUnlocked();
             appendAuditUnlocked(admin.id, admin.email, "SYSTEM", "ADMIN_PROVISIONED", admin.id,
-                                envPass && *envPass ? "Provisioned from environment variable" : "Default local dev admin created — set ADMIN_PASSWORD in production");
+                                envPass && *envPass ? "Provisioned from environment variable" : "Local dev admin created (non-production only)");
         }
     }
 

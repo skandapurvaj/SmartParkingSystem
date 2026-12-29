@@ -1,4 +1,4 @@
-/* Shared Digital Receipt & Offline QR Code Renderer (Park-Smart 2.0)
+/* Shared Digital Receipt & Offline QR Code Renderer (Park-Smart)
  * QR code encodes ONLY the opaque verifiable qrRef (never PII/passwords/cards).
  */
 const ReceiptView = (() => {
@@ -25,7 +25,7 @@ const ReceiptView = (() => {
     return `
       <div class="receipt-sheet" style="background:var(--bg-subtle);border:2px dashed var(--border);border-radius:14px;padding:20px;">
         <div style="text-align:center;margin-bottom:14px;">
-          <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:var(--primary);text-transform:uppercase;">Park-Smart 2.0 Digital Receipt</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:var(--primary);text-transform:uppercase;">Park-Smart Digital Receipt</div>
           <h3 style="margin:3px 0;font-size:20px;">Payment Confirmed</h3>
           <div style="font-family:monospace;font-size:12px;color:var(--text-muted);">${esc(r.receiptId || "")}</div>
         </div>

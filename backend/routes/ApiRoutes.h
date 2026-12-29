@@ -596,6 +596,19 @@ inline void registerApiRoutes(httplib::Server& svr,
         sendJson(res, 200, auth.getAuditLogJson(200));
     });
 
+    // Non-mutating authoritative backend billing preview for Admin Vehicle Exit
+    svr.Get("/api/admin/checkout-preview", [&manager, &auth](const httplib::Request& req, httplib::Response& res) {
+        auto admin = requireAdmin(req, res, auth, false);
+        if (!admin.has_value()) return;
+        std::string reg = req.has_param("registration") ? req.get_param_value("registration") : "";
+        if (reg.empty()) {
+            sendJson(res, 400, {{"ok", false}, {"error", "Registration number is required."}});
+            return;
+        }
+        json basis = manager.getCheckoutBasis(reg);
+        sendJson(res, basis.value("code", 200), basis);
+    });
+
     // Staff-authorized exit override requiring documented reason & audit log
     svr.Post("/api/admin/exit-override", [&manager, &auth](const httplib::Request& req, httplib::Response& res) {
         auto admin = requireAdmin(req, res, auth, true);

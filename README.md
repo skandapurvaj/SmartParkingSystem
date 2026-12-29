@@ -1,22 +1,20 @@
-# Park-Smart 2.0 — Smart Parking Slot Allocation System
+# Park-Smart — Smart Parking Slot Allocation System
 
-**Live v1 Demo (Render):** https://smartparkingsystem-gma6.onrender.com/  
-**Active Upgrade Branch:** `feature/parksmart-v2`
+**Live Demo (Render):** https://smartparkingsystem-gma6.onrender.com/  
+**GitHub Repository:** https://github.com/skandapurvaj/SmartParkingSystem
 
-A full-stack, production-style **Smart Parking Management System** upgraded from the original B.Tech CSE (AI & ML) **Advanced Data Structures** project. Preserves 100% of the custom **C++17** data structures and live ADS Visualizer while adding:
+A full-stack **Smart Parking Management System** built in **C++17** with custom **Advanced Data Structures** and a modern light-theme web experience.
 
-- **Public Landing Page (`/`)** with live **Three.js 3D lot preview** & anonymous availability/pricing
-- **Secure Authentication (`/login`, `/register`)** powered by **Argon2id** (vendored official `phc-winner-argon2`), HttpOnly + SameSite cookies, CSRF tokens, session expiration, and login rate limiting
-- **Role-Based Access Control (RBAC)** separating **Customer Portal (`/user/*`)** and **Admin Console (`/admin/*`)**
-- **Interactive 3D Parking Map (Three.js)** with procedural cars/bikes/EVs/charging stations, OrbitControls, Top/Perspective/Reset/Fullscreen, privacy-filtered customer view, and automatic 2D WebGL fallback
-- **Digital Reservations, Check-In & Live Queue Tracking** backed by custom C++ FIFO queues & Binary Min-Heap priority queues
-- **Simulated Checkout & Payment System** (`DEMO_UPI`, `DEMO_CARD`, `DEMO_CASH`) with server-calculated INR totals, failure/cancel retries, idempotency guards, and atomic slot release + auto-reallocation
-- **QR-Verified Digital Receipts** encoding opaque verifiable references (`/api/receipts/verify/{qrRef}`)
-- **Admin Extensions**: User Management & Eligibility Verification, Payment Transactions (filter + CSV export), Security Audit Log, and Staff Exit Override (reason required)
+## Key Features
+- **Public Landing Page (`/`)**: Minimal light-theme website with photorealistic automotive hero, live anonymous parking availability, interactive parking map preview, and transparent INR rates.
+- **Authentication & RBAC (`/login`, `/register`)**: Split-screen auth pages backed by **Argon2id** password hashing (vendored official `phc-winner-argon2`), `HttpOnly` + `SameSite=Lax` cookies, CSRF protection, per-email login rate limiting, session expiry, and strict `USER` / `ADMIN` role enforcement.
+- **Customer Portal (`/user/dashboard`)**: Streamlined 5-item navigation (**Home**, **Find Parking**, **My Parking**, **Activity**, **Profile**), context-aware Home dashboard, unified Find Parking flow with 2D/3D/List map and nearest compatible recommendation, reservations with countdowns, live queue tracking, simulated checkout (`DEMO_UPI`, `DEMO_CARD`, `DEMO_CASH`), and QR-verified digital receipts.
+- **Admin Console (`/admin/dashboard`)**: Collapsible sidebar navigation, clickable KPIs, real operational alerts, **Live Vehicles** view with live duration/estimate ticks, searchable Vehicle Entry & backend-verified Exit preview, compact 2D SVG & interactive 3D parking maps, FIFO & Priority Queue views with collapsible technical pointers/heap arrays, Reservation filters & countdowns, Payments with clear Demo vs. Billed separation, Analytics with date-range filtering, User Management details drawer & eligibility verification, paginated Audit Logs, and isolated **System Settings** (50-slot / 6-slot viva demo switch, Load Demo, Reset).
+- **Security Headers**: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Content-Security-Policy` applied to served HTML pages.
 
 ---
 
-## Mandatory Custom C++17 Data Structures (Preserved)
+## Core Custom C++17 Data Structures
 
 | Module | Structure | File | Complexity |
 |---|---|---|---|
@@ -35,16 +33,19 @@ Zero STL containers (`std::unordered_map`, `std::queue`, `std::priority_queue`) 
 ## Application Routes
 
 ### Public
-- `/` — Landing page (anonymous live availability + interactive 3D preview)
+- `/` — Landing page (anonymous live availability & pricing)
 - `/login` — Sign in
 - `/register` — Customer registration (always creates `USER` role)
-- `GET /api/public/availability`, `GET /api/public/pricing`, `GET /api/receipts/verify/{qrRef}`
+- `/dashboard` — Redirects to `/login`
+- `GET /api/health`, `GET /api/public/availability`, `GET /api/public/pricing`, `GET /api/receipts/verify/{qrRef}`
 
 ### Customer Portal (`USER` / `ADMIN`)
-- `/user/dashboard`, `/user/parking`, `/user/map`, `/user/vehicles`, `/user/reservations`, `/user/active`, `/user/history`, `/user/receipts`, `/user/profile`
+- `/user/dashboard` (SPA tabs: Home, Find Parking, My Parking, Activity, Profile)
+- `GET/PUT /api/user/profile`, `GET/POST/PUT/DELETE /api/user/vehicles`, `GET /api/user/slots`, `POST /api/user/parking/request`, `GET /api/user/parking/active`, `GET/DELETE /api/user/queue`, `GET/POST/DELETE /api/user/reservations`, `GET /api/user/history`, `POST /api/user/checkout`, `POST /api/user/payment`, `GET /api/user/receipts`
 
 ### Admin Console (`ADMIN` only — 401/403 enforced server-side)
-- `/admin/dashboard` (plus Entry, Exit, 2D/3D Map, FIFO Queue, Priority Queue, Search, Reservations, History/HeapSort, Analytics, **DS Visualizer**, **Users & Verify**, **Payments**, **Audit Log**)
+- `/admin/dashboard` (Operations, Queue & Reservations, Reports, Administration)
+- Key admin endpoints: `/api/dashboard`, `/api/slots`, `/api/vehicles/entry`, `/api/vehicles/exit`, `/api/vehicles/search`, `/api/admin/checkout-preview`, `/api/admin/users`, `/api/admin/vehicles/verify`, `/api/admin/payments`, `/api/admin/payments/export`, `/api/admin/audit`, `/api/admin/exit-override`, `/api/history`, `/api/history/export`, `/api/analytics`
 
 ---
 
@@ -61,13 +62,13 @@ ADMIN_EMAIL=admin@parksmart.local
 ADMIN_PASSWORD=ChangeThisStrongPassword123
 ```
 
-> **Local dev default:** If `ADMIN_PASSWORD` is unset on a fresh local database with no admin user yet, a default local admin (`admin@parksmart.local` / `Admin@12345`) is provisioned and logged in `audit_log.json`. **Always override `ADMIN_EMAIL` and `ADMIN_PASSWORD` in Render environment variables.**
+> **Production security:** When `RENDER` or `PRODUCTION=1` is set, the server will **never** create a default fallback admin password. Always configure `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, and `FORCE_SECURE_COOKIE=1` in your Render environment settings.
 
 ---
 
 ## Windows 11 Build & Run (VS Code)
 
-Double-click `run.bat`, or run in PowerShell:
+Double-click `run.bat`, or run in PowerShell (with MSYS2 UCRT64 installed):
 
 ```powershell
 cd "C:\Users\SHIVA KESHAV\.gemini\antigravity\scratch\SmartParkingSystem"
@@ -77,7 +78,7 @@ $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 gcc -O2 -Ithird_party/argon2 -c third_party/argon2/argon2.c third_party/argon2/core.c third_party/argon2/encoding.c third_party/argon2/ref.c third_party/argon2/thread.c third_party/argon2/blake2/blake2b.c
 Move-Item *.o build\
 
-# Compile & run all 19 automated tests
+# Compile & run all 20 automated tests
 g++ -std=c++17 -O2 -Wall -Wextra -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -Ithird_party -Ithird_party/argon2 -Ibackend tests\test_main.cpp build\argon2.o build\core.o build\encoding.o build\ref.o build\thread.o build\blake2b.o -lbcrypt -o build\smart_parking_tests.exe
 .\build\smart_parking_tests.exe
 
@@ -95,16 +96,15 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## Persistence & Render Deployment Plan
+## Persistence & Render Deployment
 
 - **Local:** Atomic `.tmp` JSON writes in `data/` (`config.json`, `parking_state.json`, `history.json`, `users.json`, `sessions.json`, `payments.json`, `quotes.json`, `receipts.json`, `audit_log.json`).
-- **Render Paid Plan (Recommended for durable cloud data):** Attach a **Persistent Disk** mounted at `/app/data` (see commented `disk:` block in `render.yaml`).
-- **Render Free Tier:** Works cleanly with zero crashes; filesystem is ephemeral so runtime state resets on redeploy/restart and re-seeds fresh demo data automatically.
-- **Deploy workflow:** Keep `main` untouched until `feature/parksmart-v2` passes all tests and you approve merging & pushing. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `FORCE_SECURE_COOKIE=1` in Render dashboard.
-- **Rollback:** In Render, select the previous successful `main` deploy and click **Rollback**, or `git checkout main && git push`.
+- **Render Paid Plan (durable storage):** Attach a **Persistent Disk** mounted at `/app/data` (see commented `disk:` block in `render.yaml`).
+- **Render Free Tier:** Runs cleanly with ephemeral JSON files; state resets on redeploy/restart and re-seeds demo parking data automatically.
 
 ---
 
 ## Additional Documentation
 - [docs/ARCHITECTURE_AND_ALGORITHMS.md](docs/ARCHITECTURE_AND_ALGORITHMS.md)
+- [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
 - [docs/VIVA_QA.md](docs/VIVA_QA.md)
