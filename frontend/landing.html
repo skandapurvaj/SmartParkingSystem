@@ -182,11 +182,18 @@
             <button type="button" class="filter-btn" data-filter="ACCESSIBLE_CAR">Accessible</button>
           </div>
 
-          <div class="map-tools">
-            <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
-            <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
-            <button type="button" class="tool-btn" id="zoomResetBtn">Reset</button>
-            <button type="button" class="tool-btn" id="fullscreenBtn">Fullscreen</button>
+          <div class="map-toolbar-right">
+            <div class="legend legend-inline" aria-label="Parking status legend">
+              <span class="legend-item"><span class="dot avail" aria-hidden="true"></span>Available</span>
+              <span class="legend-item"><span class="dot occ" aria-hidden="true"></span>Occupied</span>
+              <span class="legend-item"><span class="dot res" aria-hidden="true"></span>Reserved</span>
+            </div>
+            <div class="map-tools">
+              <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
+              <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+              <button type="button" class="tool-btn" id="zoomResetBtn">Reset</button>
+              <button type="button" class="tool-btn" id="fullscreenBtn">Fullscreen</button>
+            </div>
           </div>
         </div>
 
@@ -194,14 +201,11 @@
           <div class="map-scale-wrap" id="mapScaleWrap">
             <div class="lot-surface" id="lotSurface"></div>
           </div>
+          <div class="slot-popover" id="slotPopover" role="dialog" aria-hidden="true"></div>
         </div>
 
         <div class="map-footer">
-          <div class="legend" aria-label="Parking status legend">
-            <span class="legend-item"><span class="dot avail" aria-hidden="true"></span>Available</span>
-            <span class="legend-item"><span class="dot occ" aria-hidden="true"></span>Occupied</span>
-            <span class="legend-item"><span class="dot res" aria-hidden="true"></span>Reserved</span>
-          </div>
+          <span class="map-hint">Hover any bay for details. Click an available space to reserve.</span>
           <a href="/login" class="btn btn-navy btn-sm">Reserve a Space →</a>
         </div>
       </div>
